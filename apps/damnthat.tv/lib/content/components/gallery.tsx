@@ -1,6 +1,6 @@
 import { Children, type ReactNode } from 'react';
 import clsx from 'clsx';
-import Carousel from '@/components/carousel';
+import { Carousel } from '@workspace/ui/components/carousel';
 import { MediaGrid } from '@/components/media-grid';
 import { SectionSpacing } from '@/components/section-spacing';
 import { Prose } from '@workspace/ui/components/typography/prose';

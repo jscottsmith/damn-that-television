@@ -7,6 +7,7 @@ import { Gallery } from './gallery';
 import { MarkdownPre } from './markdown-code';
 import { Media } from './media';
 import { proseBlocks } from './prose-blocks';
+import { Swimlane } from './swimlane';
 
 type ImageProps = {
   src?: string;
@@ -27,6 +28,7 @@ export function createContentMdxComponents(input: {
   return {
     ...(input.prose === false ? {} : proseBlocks),
     Gallery,
+    Swimlane,
     Media: (props: Parameters<typeof Media>[0]) => (
       <Media {...props} src={resolve(props.src)} />
     ),
