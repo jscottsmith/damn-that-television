@@ -11,7 +11,7 @@ import useEmblaCarousel from 'embla-carousel-react';
 import type { EmblaCarouselType } from 'embla-carousel';
 import { ArrowLeftIcon, ArrowRightIcon } from '@heroicons/react/20/solid';
 
-import { DotNav } from '@workspace/ui/components/dot-nav';
+import { Dot, DotNav } from '@workspace/ui/components/dot-nav';
 import { cn } from '@workspace/ui/lib/utils';
 
 type CarouselProps = {
@@ -125,13 +125,18 @@ function Carousel({
         </nav>
       ) : null}
 
-      {showDots ? (
+      {showDots && scrollSnaps.length > 0 ? (
         <div className="absolute right-0 -bottom-4 left-0 mt-4">
-          <DotNav
-            count={scrollSnaps.length}
-            selectedIndex={selectedIndex}
-            onSelect={scrollTo}
-          />
+          <DotNav>
+            {scrollSnaps.map((_, index) => (
+              <Dot
+                key={index}
+                selected={index === selectedIndex}
+                aria-label={`Go to slide ${index + 1}`}
+                onClick={() => scrollTo(index)}
+              />
+            ))}
+          </DotNav>
         </div>
       ) : null}
     </div>

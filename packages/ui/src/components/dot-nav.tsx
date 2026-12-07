@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes } from 'react';
+import type { ButtonHTMLAttributes, ComponentProps } from 'react';
 
 import { cn } from '@workspace/ui/lib/utils';
 
@@ -27,40 +27,16 @@ function Dot({
   );
 }
 
-type DotNavProps = {
-  count: number;
-  selectedIndex: number;
-  onSelect: (index: number) => void;
-  className?: string;
-  getLabel?: (index: number) => string;
-};
+type DotNavProps = ComponentProps<'div'>;
 
-function DotNav({
-  count,
-  selectedIndex,
-  onSelect,
-  className,
-  getLabel = (index) => `Go to slide ${index + 1}`,
-}: DotNavProps) {
-  if (count <= 0) {
-    return null;
-  }
-
+function DotNav({ className, ...props }: DotNavProps) {
   return (
     <div
       data-slot="dot-nav"
       role="group"
       className={cn('flex justify-center gap-2', className)}
-    >
-      {Array.from({ length: count }, (_, index) => (
-        <Dot
-          key={index}
-          selected={index === selectedIndex}
-          aria-label={getLabel(index)}
-          onClick={() => onSelect(index)}
-        />
-      ))}
-    </div>
+      {...props}
+    />
   );
 }
 
