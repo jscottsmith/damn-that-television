@@ -5,6 +5,7 @@ import {
   PaintBrushIcon,
   PencilSquareIcon,
   PuzzlePieceIcon,
+  RectangleStackIcon,
   SparklesIcon,
   Square2StackIcon,
   SwatchIcon,
@@ -20,6 +21,11 @@ export const routes: AppChromeRoutes = {
         title: 'Buttons',
         absolutePath: '/buttons',
         icon: CursorArrowRaysIcon,
+      },
+      carousel: {
+        title: 'Carousel',
+        absolutePath: '/carousel',
+        icon: RectangleStackIcon,
       },
       colors: {
         title: 'Colors',

@@ -58,8 +58,55 @@ function renderCompiledMdx(compiledSource: string) {
 
 const removedClient = ['pris', 'micio'].join('');
 
+function installCarouselStubs() {
+  Object.defineProperty(window, 'matchMedia', {
+    writable: true,
+    value: (query: string) => ({
+      matches: false,
+      media: query,
+      onchange: null,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+      addListener: () => undefined,
+      removeListener: () => undefined,
+      dispatchEvent: () => false,
+    }),
+  });
+
+  class ResizeObserverStub {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  }
+
+  class IntersectionObserverStub {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+    takeRecords() {
+      return [];
+    }
+    root = null;
+    rootMargin = '';
+    thresholds = [];
+  }
+
+  Object.defineProperty(window, 'ResizeObserver', {
+    writable: true,
+    value: ResizeObserverStub,
+  });
+  Object.defineProperty(window, 'IntersectionObserver', {
+    writable: true,
+    value: IntersectionObserverStub,
+  });
+}
+
 describe('given a fixture MDX body', () => {
-  test('then it renders gallery, code block, and embed', () => {
+  beforeAll(() => {
+    installCarouselStubs();
+  });
+
+  test('then it renders gallery, swimlane, code block, and embed', () => {
     const sources = readdirSync(componentDirectory).filter((file) =>
       file.endsWith('.tsx'),
     );
@@ -74,6 +121,12 @@ describe('given a fixture MDX body', () => {
     render(renderCompiledMdx(compiledMdx(body)));
 
     expect(screen.getByText('Gallery caption')).toBeInTheDocument();
+    expect(screen.getByText('Swimlane caption')).toBeInTheDocument();
+    expect(
+      screen
+        .getByText('Swimlane caption')
+        .closest('[data-content-block="swimlane"]'),
+    ).toBeInTheDocument();
     expect(
       decodeURIComponent(
         screen.getByRole('img', { name: 'One' }).getAttribute('src') ?? '',
