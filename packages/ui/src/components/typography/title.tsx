@@ -1,30 +1,30 @@
-import { cva, type VariantProps } from "class-variance-authority";
-import type { ComponentProps } from "react";
+import { cva, type VariantProps } from 'class-variance-authority';
+import type { ComponentProps } from 'react';
 
-import { cn } from "@workspace/ui/lib/utils";
+import { cn } from '@workspace/ui/lib/utils';
 
-const titleVariants = cva("font-bold font-futura text-foreground", {
+const titleVariants = cva('font-bold font-futura text-foreground', {
   variants: {
     size: {
-      default: "text-xl md:text-2xl",
-      md: "text-2xl md:text-3xl",
-      lg: "text-3xl md:text-4xl",
-      xl: "text-4xl md:text-5xl",
+      default: 'text-xl md:text-2xl',
+      md: 'text-2xl md:text-3xl',
+      lg: 'text-3xl md:text-4xl',
+      xl: 'text-4xl md:text-5xl',
     },
   },
   defaultVariants: {
-    size: "default",
+    size: 'default',
   },
 });
 
-type TitleElement = "h1" | "h2" | "h3" | "h4" | "h5" | "h6";
+type TitleElement = 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6';
 
-type TitleProps = ComponentProps<"h1"> &
+type TitleProps = ComponentProps<'h1'> &
   VariantProps<typeof titleVariants> & {
     as?: TitleElement;
   };
 
-function Title({ className, size, as: Comp = "h1", ...props }: TitleProps) {
+function Title({ className, size, as: Comp = 'h1', ...props }: TitleProps) {
   return (
     <Comp
       data-slot="title"
