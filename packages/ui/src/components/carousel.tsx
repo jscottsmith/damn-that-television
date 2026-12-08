@@ -11,6 +11,7 @@ import useEmblaCarousel from 'embla-carousel-react';
 import type { EmblaCarouselType } from 'embla-carousel';
 import { ArrowLeftIcon, ArrowRightIcon } from '@heroicons/react/20/solid';
 
+import { Button } from '@workspace/ui/components/button';
 import { Dot, DotNav } from '@workspace/ui/components/dot-nav';
 import { cn } from '@workspace/ui/lib/utils';
 
@@ -21,9 +22,6 @@ type CarouselProps = {
   showDots?: boolean;
   loop?: boolean;
 };
-
-const glassControlClass =
-  'pointer-events-auto rounded-full p-2 backdrop-blur-lg bg-card/20 text-card-foreground transition-all duration-200 hover:bg-card/60';
 
 // overflow and border-radius do not clip these slides. clip-path matches
 // rounded-lg / md:rounded-xl from the app media frame.
@@ -106,22 +104,26 @@ function Carousel({
 
       {showArrows ? (
         <nav className="pointer-events-none absolute inset-2 flex items-end justify-end gap-2">
-          <button
+          <Button
             type="button"
+            variant="floating"
+            presentation="icon"
+            size="sm"
             onClick={scrollPrev}
-            className={glassControlClass}
             aria-label="Previous slide"
           >
-            <ArrowLeftIcon className="size-5" />
-          </button>
-          <button
+            <ArrowLeftIcon />
+          </Button>
+          <Button
             type="button"
+            variant="floating"
+            presentation="icon"
+            size="sm"
             onClick={scrollNext}
-            className={glassControlClass}
             aria-label="Next slide"
           >
-            <ArrowRightIcon className="size-5" />
-          </button>
+            <ArrowRightIcon />
+          </Button>
         </nav>
       ) : null}
 

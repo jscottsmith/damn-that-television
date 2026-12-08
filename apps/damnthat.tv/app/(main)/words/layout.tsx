@@ -1,8 +1,7 @@
 import { Card } from '@/components/card';
 import { SiteWrapper } from '@/components/site-wrapper';
-import { Surface, surfaceVariants } from '@workspace/ui/components/surface';
-import { cn } from '@workspace/ui/lib/utils';
-import React, { PropsWithChildren } from 'react';
+import { Surface } from '@workspace/ui/components/surface';
+import { type PropsWithChildren } from 'react';
 
 export default function Layout(props: PropsWithChildren) {
   return (
@@ -12,7 +11,7 @@ export default function Layout(props: PropsWithChildren) {
     >
       <SiteWrapper className="w-full max-w-screen-2xl">
         <Card>
-          <article className="max-w-none p-3 md:p-12 xl:p-24">
+          <article className="max-w-none overflow-x-clip p-3 md:p-12 xl:p-24">
             {props.children}
           </article>
         </Card>

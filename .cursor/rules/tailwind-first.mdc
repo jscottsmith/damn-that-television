@@ -1,0 +1,35 @@
+---
+description: Style with Tailwind utilities; CSS modules only when Tailwind cannot express the rule
+alwaysApply: true
+---
+
+# Tailwind first
+
+Style with Tailwind utilities. Do not add a CSS module (`*.module.css`) unless Tailwind cannot express the rule.
+
+These are Tailwind, including when they feel awkward:
+
+- Layout, spacing, typography, color, and responsive behavior
+- `calc()`, `env()`, and `var()` via arbitrary values (`w-[calc(100%-3rem)]`)
+- Custom properties via arbitrary properties (`[--content-inset:0.75rem]`, `md:[--content-inset:3rem]`)
+- Data-attribute, hover, focus, and group state (`data-[selected=true]:bg-accent`)
+
+A CSS module is justified only when no utility or arbitrary value can do the job, such as a selector or at-rule Tailwind cannot target. "Clearer in CSS" is not a reason. Do not duplicate utilities inside a module.
+
+Keep component rules out of `styles/globals.css`. Globals are for app-wide tokens, `html`/`body`, resets, and imports.
+
+## Example
+
+```tsx
+// ❌ BAD — a module for a shared inset and a calc
+<article className={styles.article}>
+  <div className={styles.lane} />
+</article>
+```
+
+```tsx
+// ✅ GOOD — one variable on the parent, utilities everywhere else
+<article className="p-[var(--content-inset)] [--content-inset:0.75rem] md:[--content-inset:3rem] xl:[--content-inset:6rem]">
+  <div className="-mx-[var(--content-inset)] w-auto" />
+</article>
+```

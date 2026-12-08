@@ -11,15 +11,13 @@ import useEmblaCarousel from 'embla-carousel-react';
 import type { EmblaCarouselType } from 'embla-carousel';
 import { ArrowLeftIcon, ArrowRightIcon } from '@heroicons/react/20/solid';
 
+import { Button } from '@workspace/ui/components/button';
 import { cn } from '@workspace/ui/lib/utils';
 
 type SwimlaneProps = {
   children?: ReactNode;
   className?: string;
 };
-
-const glassControlClass =
-  'pointer-events-auto rounded-full p-2 backdrop-blur-lg bg-card/20 text-card-foreground transition-all duration-200 hover:bg-card/60 data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-40';
 
 // overflow and border-radius do not clip these slides. clip-path matches
 // rounded-lg / md:rounded-xl from the app media frame.
@@ -69,13 +67,14 @@ function Swimlane({ children, className }: SwimlaneProps) {
 
   return (
     <div
-      className={cn('relative w-full', className)}
+      className={cn('relative w-full min-w-0', className)}
       role="region"
       aria-roledescription="carousel"
       aria-label="Swimlane"
     >
-      <div className={frameClass} ref={emblaRef}>
-        <div className="-ml-3 flex">
+      {/* Slides paint past this box. An ancestor decides where to clip them. */}
+      <div className="w-full min-w-0 overflow-x-visible" ref={emblaRef}>
+        <div className="-ml-3 flex flex-nowrap">
           {slides.map((slide, index) => (
             <div
               key={index}
@@ -90,26 +89,28 @@ function Swimlane({ children, className }: SwimlaneProps) {
       </div>
 
       <nav className="pointer-events-none absolute inset-2 flex items-end justify-end gap-2">
-        <button
+        <Button
           type="button"
+          variant="floating"
+          presentation="icon"
+          size="sm"
           onClick={scrollPrev}
           disabled={!canScrollPrev}
-          data-disabled={!canScrollPrev || undefined}
-          className={glassControlClass}
           aria-label="Previous slide"
         >
-          <ArrowLeftIcon className="size-5" />
-        </button>
-        <button
+          <ArrowLeftIcon />
+        </Button>
+        <Button
           type="button"
+          variant="floating"
+          presentation="icon"
+          size="sm"
           onClick={scrollNext}
           disabled={!canScrollNext}
-          data-disabled={!canScrollNext || undefined}
-          className={glassControlClass}
           aria-label="Next slide"
         >
-          <ArrowRightIcon className="size-5" />
-        </button>
+          <ArrowRightIcon />
+        </Button>
       </nav>
     </div>
   );
