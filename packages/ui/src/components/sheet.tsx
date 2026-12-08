@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import {
   createContext,
@@ -9,22 +9,22 @@ import {
   type ComponentProps,
   type ReactNode,
   type RefObject,
-} from "react";
-import { Dialog as SheetPrimitive } from "@base-ui/react/dialog";
-import { AnimatePresence, motion } from "motion/react";
+} from 'react';
+import { Dialog as SheetPrimitive } from '@base-ui/react/dialog';
+import { AnimatePresence, motion } from 'motion/react';
 
-import { cn } from "@workspace/ui/lib/utils";
-import { Button } from "@workspace/ui/components/button";
-import { HugeiconsIcon } from "@hugeicons/react";
-import { Cancel01Icon } from "@hugeicons/core-free-icons";
+import { cn } from '@workspace/ui/lib/utils';
+import { Button } from '@workspace/ui/components/button';
+import { HugeiconsIcon } from '@hugeicons/react';
+import { Cancel01Icon } from '@hugeicons/core-free-icons';
 
 const SHEET_TRANSITION = {
-  type: "spring" as const,
+  type: 'spring' as const,
   bounce: 0.25,
   duration: 0.5,
 };
 
-type SheetSide = "top" | "right" | "bottom" | "left";
+type SheetSide = 'top' | 'right' | 'bottom' | 'left';
 
 type SheetContextValue = {
   open: boolean;
@@ -36,24 +36,24 @@ const SheetContext = createContext<SheetContextValue | null>(null);
 function useSheetContext() {
   const context = useContext(SheetContext);
   if (!context) {
-    throw new Error("Sheet components must be used within <Sheet>.");
+    throw new Error('Sheet components must be used within <Sheet>.');
   }
   return context;
 }
 
 function getSideMotion(side: SheetSide) {
   const hidden =
-    side === "left"
-      ? { x: "-100%" }
-      : side === "right"
-        ? { x: "100%" }
-        : side === "top"
-          ? { y: "-100%" }
-          : { y: "100%" };
+    side === 'left'
+      ? { x: '-100%' }
+      : side === 'right'
+        ? { x: '100%' }
+        : side === 'top'
+          ? { y: '-100%' }
+          : { y: '100%' };
 
   return {
     initial: hidden,
-    animate: side === "left" || side === "right" ? { x: 0 } : { y: 0 },
+    animate: side === 'left' || side === 'right' ? { x: 0 } : { y: 0 },
     exit: hidden,
   };
 }
@@ -73,8 +73,8 @@ function Sheet({
     (
       next: boolean,
       eventDetails: Parameters<
-        NonNullable<SheetPrimitive.Root.Props["onOpenChange"]>
-      >[1]
+        NonNullable<SheetPrimitive.Root.Props['onOpenChange']>
+      >[1],
     ) => {
       // Motion spring exit is JS-driven and won't show up in getAnimations(),
       // so Base UI must wait for us to unmount after onAnimationComplete.
@@ -86,7 +86,7 @@ function Sheet({
       }
       onOpenChange?.(next, eventDetails);
     },
-    [openProp, onOpenChange]
+    [openProp, onOpenChange],
   );
 
   return (
@@ -121,18 +121,18 @@ function SheetOverlay({ className, ...props }: SheetPrimitive.Backdrop.Props) {
     <SheetPrimitive.Backdrop
       data-slot="sheet-overlay"
       className={cn(
-        "fixed inset-0 z-50 bg-background/80 transition-opacity duration-300 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0 supports-backdrop-filter:backdrop-blur-xs",
-        className
+        'fixed inset-0 z-50 bg-background/80 transition-opacity duration-300 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0 supports-backdrop-filter:backdrop-blur-xs',
+        className,
       )}
       {...props}
     />
-  )
+  );
 }
 
 function SheetContent({
   className,
   children,
-  side = "right",
+  side = 'right',
   showCloseButton = true,
   ...props
 }: SheetPrimitive.Popup.Props & {
@@ -153,8 +153,8 @@ function SheetContent({
             data-slot="sheet-content"
             data-side={side}
             className={cn(
-              "fixed z-50 flex flex-col bg-popover bg-clip-padding text-sm text-popover-foreground shadow-lg data-[side=bottom]:inset-x-0 data-[side=bottom]:bottom-0 data-[side=bottom]:h-auto data-[side=bottom]:border-t data-[side=left]:inset-y-0 data-[side=left]:left-0 data-[side=left]:h-full data-[side=left]:w-3/4 data-[side=left]:border-r data-[side=right]:inset-y-0 data-[side=right]:right-0 data-[side=right]:h-full data-[side=right]:w-3/4 data-[side=right]:border-l data-[side=top]:inset-x-0 data-[side=top]:top-0 data-[side=top]:h-auto data-[side=top]:border-b data-[side=left]:sm:max-w-sm data-[side=right]:sm:max-w-sm",
-              className
+              'fixed z-50 flex flex-col bg-popover bg-clip-padding text-sm text-popover-foreground shadow-lg data-[side=bottom]:inset-x-0 data-[side=bottom]:bottom-0 data-[side=bottom]:h-auto data-[side=bottom]:border-t data-[side=left]:inset-y-0 data-[side=left]:left-0 data-[side=left]:h-full data-[side=left]:w-3/4 data-[side=left]:border-r data-[side=right]:inset-y-0 data-[side=right]:right-0 data-[side=right]:h-full data-[side=right]:w-3/4 data-[side=right]:border-l data-[side=top]:inset-x-0 data-[side=top]:top-0 data-[side=top]:h-auto data-[side=top]:border-b data-[side=left]:sm:max-w-sm data-[side=right]:sm:max-w-sm',
+              className,
             )}
             {...props}
             render={
@@ -194,21 +194,21 @@ function SheetContent({
   );
 }
 
-function SheetHeader({ className, ...props }: ComponentProps<"div">) {
+function SheetHeader({ className, ...props }: ComponentProps<'div'>) {
   return (
     <div
       data-slot="sheet-header"
-      className={cn("flex flex-col gap-1.5 p-6", className)}
+      className={cn('flex flex-col gap-1.5 p-6', className)}
       {...props}
     />
   );
 }
 
-function SheetFooter({ className, ...props }: ComponentProps<"div">) {
+function SheetFooter({ className, ...props }: ComponentProps<'div'>) {
   return (
     <div
       data-slot="sheet-footer"
-      className={cn("mt-auto flex flex-col gap-2 p-6", className)}
+      className={cn('mt-auto flex flex-col gap-2 p-6', className)}
       {...props}
     />
   );
@@ -219,8 +219,8 @@ function SheetTitle({ className, ...props }: SheetPrimitive.Title.Props) {
     <SheetPrimitive.Title
       data-slot="sheet-title"
       className={cn(
-        "font-heading text-base font-medium text-foreground",
-        className
+        'font-heading text-base font-medium text-foreground',
+        className,
       )}
       {...props}
     />
@@ -234,7 +234,7 @@ function SheetDescription({
   return (
     <SheetPrimitive.Description
       data-slot="sheet-description"
-      className={cn("text-sm text-muted-foreground", className)}
+      className={cn('text-sm text-muted-foreground', className)}
       {...props}
     />
   );

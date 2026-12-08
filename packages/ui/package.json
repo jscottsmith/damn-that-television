@@ -7,7 +7,9 @@
     "typeCheck": "tsc --noEmit",
     "lint": "oxlint .",
     "lint:ci": "oxlint --format github .",
-    "lint:fix": "oxlint --fix ."
+    "lint:fix": "oxlint --fix .",
+    "format": "oxfmt .",
+    "format:check": "oxfmt --check ."
   },
   "dependencies": {
     "@base-ui/react": "^1.5.0",
