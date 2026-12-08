@@ -2,7 +2,9 @@
 
 import { AppContent, AppHeader, AppPage } from '@/components/app-chrome';
 import { ButtonToggleExample } from './components/button-toggle-example';
+import { Gradient } from '@/components/gradient';
 import { Button } from '@workspace/ui/components/button';
+import { Title } from '@workspace/ui/components/typography/title';
 import {
   ChevronDownIcon,
   ChevronLeftIcon,
@@ -116,6 +118,45 @@ export default function Buttons() {
                 </Button>
               </div>
             </ComponentSection>
+
+            <section className="py-24">
+              <Title as="h2" className="mb-8">
+                Floating
+              </Title>
+              <div className="relative inline-flex items-center gap-2 p-6">
+                <Gradient
+                  id="floating-demo"
+                  from="var(--color-pepto)"
+                  to="var(--color-lit)"
+                  className="absolute inset-0 aspect-auto h-full w-full"
+                />
+                <Button
+                  variant="floating"
+                  presentation="icon"
+                  size="sm"
+                  aria-label="Previous"
+                >
+                  <ChevronLeftIcon />
+                </Button>
+                <Button
+                  variant="floating"
+                  presentation="icon"
+                  size="sm"
+                  aria-label="Next"
+                >
+                  <ChevronRightIcon />
+                </Button>
+                <Button
+                  variant="floating"
+                  presentation="icon"
+                  size="sm"
+                  disabled
+                  aria-label="Disabled"
+                >
+                  <ChevronRightIcon />
+                </Button>
+              </div>
+            </section>
 
             <ComponentSection title="Icon Button">
               <div className="flex items-center gap-6">
