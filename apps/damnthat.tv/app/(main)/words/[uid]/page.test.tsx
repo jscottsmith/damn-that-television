@@ -1,10 +1,12 @@
 import path from 'node:path';
-import { render, screen } from '@testing-library/react';
-import { getPost } from '../../../../lib/content/read';
+import { screen } from '@testing-library/react';
+import { getPost, getPosts } from '../../../../lib/content/read';
+import { renderServer } from '../../../../test/render-server';
 import {
   PostArticle,
   buildPostMetadata,
   generateMetadata,
+  generateStaticParams,
   postOrNotFound,
 } from './page';
 import type { ContentPost } from '../../../../lib/content/types';
@@ -87,9 +89,15 @@ describe('given /words/[uid]', () => {
     ).rejects.toThrow();
   });
 
+  test('then published posts are prerendered', () => {
+    expect(generateStaticParams()).toEqual(
+      getPosts().map((post) => ({ uid: post.uid })),
+    );
+  });
+
   test('then a published post renders its hero, title, tags, and body', async () => {
     const article = getPost('archaic-horizon-net-label');
-    render(await PostArticle({ post: article! }));
+    await renderServer(await PostArticle({ post: article! }));
 
     expect(
       screen.getByRole('heading', {
@@ -98,9 +106,10 @@ describe('given /words/[uid]', () => {
       }),
     ).toBeInTheDocument();
     expect(screen.getByText('project')).toBeInTheDocument();
-    expect(
-      screen.getByRole('img', { name: 'Archaic Horizon logotype' }),
-    ).toBeInTheDocument();
+    const hero = screen.getByRole('img', {
+      name: 'Archaic Horizon logotype',
+    });
+    expect(hero.getAttribute('style') ?? '').toContain('data:image/svg+xml');
     expect(screen.getByText(/In late 2006/)).toBeInTheDocument();
   });
 });

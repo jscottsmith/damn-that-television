@@ -1,17 +1,23 @@
-import Image from 'next/image';
 import { notFound } from 'next/navigation';
+import { ContentImage } from '@/components/content-image';
 import type { Metadata } from 'next';
 import Tags from '../component/tags';
 import {
   contentImageDimensions,
   defaultContentRoot,
 } from '../../../../lib/content/images';
-import { getPost } from '../../../../lib/content/read';
+import { getPost, getPosts } from '../../../../lib/content/read';
 import { renderContentMdx } from '../../../../lib/content/render';
 import type { ContentPost } from '../../../../lib/content/types';
 
 interface PageProps {
   params: Promise<{ uid: string }>;
+}
+
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  return getPosts().map((post) => ({ uid: post.uid }));
 }
 
 function imageSize(src: string) {
@@ -71,7 +77,7 @@ export async function PostArticle({ post }: { post: ContentPost }) {
     <>
       <header className="mb-8 xl:mb-12">
         {post.hero ? (
-          <Image
+          <ContentImage
             src={post.hero}
             alt={post.heroAlt || post.title}
             width={hero.width}
