@@ -1,7 +1,7 @@
 import { Prose } from '@workspace/ui/components/typography/prose';
 import { ArrowRightIcon } from '@heroicons/react/24/outline';
-import Image from 'next/image';
 import Link from 'next/link';
+import { ContentImage } from '@/components/content-image';
 import Tags from './component/tags';
 import { SurfaceInteractiveSimple } from '@/components/surface-interactive';
 import {
@@ -48,7 +48,7 @@ export async function WordsIndex({ posts }: { posts: ContentPost[] }) {
                 >
                   <div className="bg-muted flex aspect-square w-48 shrink-0 items-center justify-center rounded-md">
                     {post.thumb ? (
-                      <Image
+                      <ContentImage
                         src={post.thumb}
                         alt={post.heroAlt || post.title}
                         width={thumb.width}

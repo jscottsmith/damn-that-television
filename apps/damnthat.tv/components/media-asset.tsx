@@ -17,6 +17,7 @@ export interface MediaAssetImage {
   alt?: string | null;
   width?: number | null;
   height?: number | null;
+  blurDataURL?: string | null;
 }
 
 interface MediaAssetProps {
@@ -62,6 +63,9 @@ const MediaAsset = ({
           width={width}
           height={height}
           className="h-auto w-full object-cover"
+          {...(image.blurDataURL
+            ? { placeholder: 'blur' as const, blurDataURL: image.blurDataURL }
+            : {})}
         />
       ) : null}
 

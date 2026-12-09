@@ -1,5 +1,5 @@
 import path from 'node:path';
-import Image from 'next/image';
+import { ContentImage } from '@/components/content-image';
 import { readImageSize, resolveContentImageSrc } from '../images';
 import { CodeBlock } from './code-block';
 import { Embed } from './embed';
@@ -30,12 +30,21 @@ export function createContentMdxComponents(input: {
     Gallery,
     Swimlane,
     Media: (props: Parameters<typeof Media>[0]) => (
-      <Media {...props} src={resolve(props.src)} />
+      <Media
+        {...props}
+        src={resolve(props.src)}
+        contentRoot={input.contentRoot}
+      />
     ),
     CodeBlock,
     Embed,
     pre: MarkdownPre,
-    img: ({ src, alt, width, height }: ImageProps) => {
+    img: function ContentMarkdownImage({
+      src,
+      alt,
+      width,
+      height,
+    }: ImageProps) {
       if (!src) {
         return null;
       }
@@ -52,11 +61,12 @@ export function createContentMdxComponents(input: {
       }
 
       return (
-        <Image
+        <ContentImage
           src={resolvedSrc}
           alt={alt ?? ''}
           width={resolvedWidth}
           height={resolvedHeight}
+          contentRoot={input.contentRoot}
           className="h-auto w-full"
         />
       );

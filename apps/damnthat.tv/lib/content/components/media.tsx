@@ -1,12 +1,14 @@
 import MediaAsset from '@/components/media-asset';
+import { contentImageBlurDataURL } from '../image-blur';
 
-export function Media({
+export async function Media({
   src,
   alt,
   title,
   description,
   width,
   height,
+  contentRoot,
 }: {
   src: string;
   alt?: string;
@@ -14,10 +16,13 @@ export function Media({
   description?: string;
   width?: number;
   height?: number;
+  contentRoot?: string;
 }) {
+  const blurDataURL = await contentImageBlurDataURL(src, contentRoot);
+
   return (
     <MediaAsset
-      image={{ src, alt, width, height }}
+      image={{ src, alt, width, height, blurDataURL }}
       title={title}
       description={
         description ? (

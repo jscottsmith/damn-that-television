@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { render, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import { getPosts } from '../../../lib/content/read';
+import { renderServer } from '../../../test/render-server';
 import { WordsIndex } from './page';
 
 jest.mock('../../../lib/content/render', () => ({
@@ -28,7 +29,9 @@ describe('given /words', () => {
     expect(pageSource).not.toContain(removedClient);
 
     setNodeEnv('production');
-    render(await WordsIndex({ posts: getPosts({ root: fixturesRoot }) }));
+    await renderServer(
+      await WordsIndex({ posts: getPosts({ root: fixturesRoot }) }),
+    );
 
     const hrefs = screen
       .getAllByRole('link')

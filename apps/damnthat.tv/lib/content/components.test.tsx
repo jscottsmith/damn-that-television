@@ -1,10 +1,14 @@
 import { execFileSync } from 'node:child_process';
-import { readFileSync, readdirSync } from 'node:fs';
+import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { createElement, type ComponentType } from 'react';
+import sharp from 'sharp';
 import * as jsxRuntime from 'react/jsx-dev-runtime';
-import { render, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
+import { renderServer } from '../../test/render-server';
 import { createContentMdxComponents } from './components';
+import { Media } from './components/media';
 
 jest.mock('@/components/code-block', () => ({
   CodeBlock: ({ children, lang }: { children: string; lang: string }) => (
@@ -106,7 +110,7 @@ describe('given a fixture MDX body', () => {
     installCarouselStubs();
   });
 
-  test('then it renders gallery, swimlane, code block, and embed', () => {
+  test('then it renders gallery, swimlane, code block, and embed', async () => {
     const sources = readdirSync(componentDirectory).filter((file) =>
       file.endsWith('.tsx'),
     );
@@ -118,7 +122,7 @@ describe('given a fixture MDX body', () => {
     }
 
     const body = readFileSync(path.join(fixtureDirectory, 'body.mdx'), 'utf8');
-    render(renderCompiledMdx(compiledMdx(body)));
+    await renderServer(renderCompiledMdx(compiledMdx(body)));
 
     expect(screen.getByText('Gallery caption')).toBeInTheDocument();
     expect(screen.getByText('Swimlane caption')).toBeInTheDocument();
@@ -134,5 +138,40 @@ describe('given a fixture MDX body', () => {
     ).toContain('/content-images/components/one.jpg');
     expect(screen.getByText('const answer = 42')).toBeInTheDocument();
     expect(screen.getByText('Embed markup')).toBeInTheDocument();
+  });
+
+  test('then a media image shows a low-res blur placeholder', async () => {
+    const root = mkdtempSync(path.join(tmpdir(), 'content-blur-'));
+
+    try {
+      await sharp({
+        create: {
+          width: 32,
+          height: 16,
+          channels: 3,
+          background: { r: 12, g: 80, b: 180 },
+        },
+      })
+        .jpeg()
+        .toFile(path.join(root, 'cover.jpg'));
+
+      await renderServer(
+        await Media({
+          src: '/content-images/cover.jpg',
+          alt: 'Cover',
+          width: 320,
+          height: 160,
+          contentRoot: root,
+        }),
+      );
+
+      const image = screen.getByRole('img', { name: 'Cover' });
+      expect(image.getAttribute('style') ?? '').toContain('data:image/svg+xml');
+      expect(decodeURIComponent(image.getAttribute('src') ?? '')).toContain(
+        '/content-images/cover.jpg',
+      );
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
   });
 });
