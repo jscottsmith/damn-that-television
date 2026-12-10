@@ -34,6 +34,7 @@ module.exports = {
       },
     ],
     minimumCacheTTL: 31536000, // 1 year
+    qualities: [75, 90],
   },
   async redirects() {
     return permanentRedirects;

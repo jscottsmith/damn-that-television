@@ -62,6 +62,7 @@ const MediaAsset = ({
           alt={image.alt ?? ''}
           width={width}
           height={height}
+          quality={90}
           className="h-auto w-full object-cover"
           {...(image.blurDataURL
             ? { placeholder: 'blur' as const, blurDataURL: image.blurDataURL }
