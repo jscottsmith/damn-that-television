@@ -17,7 +17,11 @@ function block(
     | 'blockquote',
 ) {
   return function ProseBlock(props: HTMLAttributes<HTMLElement>) {
-    return <Prose className={proseClass}>{createElement(tag, props)}</Prose>;
+    return (
+      <Prose className={proseClass} data-content-prose="">
+        {createElement(tag, props)}
+      </Prose>
+    );
   };
 }
 

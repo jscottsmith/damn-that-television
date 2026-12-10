@@ -103,6 +103,29 @@
   --tw-prose-invert-pre-bg: var(--code);
   --tw-prose-invert-th-borders: var(--border);
   --tw-prose-invert-td-borders: var(--border);
+  /* Paragraph rhythm from the typography scale. Content MDX puts each block
+     in its own prose root, and the plugin then clears the first and last
+     child's margin, so stacked blocks use this instead. */
+  --prose-flow: 1.25em;
+}
+
+/* Content blocks use xl:prose-lg, whose paragraph margin is 1.333em. */
+@variant xl {
+  .prose {
+    --prose-flow: 1.3333333em;
+  }
+}
+
+[data-content-prose] {
+  margin-bottom: var(--prose-flow);
+}
+
+[data-content-prose] [data-content-prose] {
+  margin-bottom: 0;
+}
+
+[data-content-prose] [data-content-prose] + [data-content-prose] {
+  margin-top: 0.75em;
 }
 
 @utility prose {
