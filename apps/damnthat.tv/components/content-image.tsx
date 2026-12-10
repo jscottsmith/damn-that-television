@@ -21,6 +21,7 @@ export async function ContentImage({
     <Image
       src={src}
       alt={alt}
+      quality={90}
       {...props}
       {...(blurDataURL ? { placeholder: 'blur' as const, blurDataURL } : {})}
     />
