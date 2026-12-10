@@ -1,3 +1,4 @@
+import { Badge } from '@workspace/ui/components/badge';
 import { notFound } from 'next/navigation';
 import { ContentImage } from '@/components/content-image';
 import type { Metadata } from 'next';
@@ -90,7 +91,8 @@ export async function PostArticle({ post }: { post: ContentPost }) {
           <h1 className="font-futura text-foreground mb-3 text-center text-4xl font-medium text-balance md:text-6xl">
             {post.title}
           </h1>
-          <div className="mb-3 flex justify-center">
+          <div className="mb-3 flex flex-wrap items-center justify-center gap-2">
+            <Badge data-kind={post.kind}>{post.kind}</Badge>
             <Tags tags={post.tags} />
           </div>
         </div>

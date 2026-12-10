@@ -1,5 +1,24 @@
 const path = require('path');
 
+/** @type {import('next').Redirect[]} */
+const permanentRedirects = [
+  {
+    source: '/words',
+    destination: '/posts',
+    permanent: true,
+  },
+  {
+    source: '/words/:uid',
+    destination: '/posts/:uid',
+    permanent: true,
+  },
+  {
+    source: '/content-images/words/:path*',
+    destination: '/content-images/posts/:path*',
+    permanent: true,
+  },
+];
+
 module.exports = {
   transpilePackages: ['@workspace/ui'],
   outputFileTracingRoot: path.join(__dirname, '../../'),
@@ -15,5 +34,8 @@ module.exports = {
       },
     ],
     minimumCacheTTL: 31536000, // 1 year
+  },
+  async redirects() {
+    return permanentRedirects;
   },
 };

@@ -3,7 +3,7 @@ import path from 'node:path';
 import { screen } from '@testing-library/react';
 import { getPosts } from '../../../lib/content/read';
 import { renderServer } from '../../../test/render-server';
-import { WordsIndex } from './page';
+import { PostsIndex } from './page';
 
 jest.mock('../../../lib/content/render', () => ({
   renderContentMdx: async (source: string) => source,
@@ -22,7 +22,7 @@ afterEach(() => {
 
 const removedClient = ['pris', 'micio'].join('');
 
-describe('given /words', () => {
+describe('given /posts', () => {
   test('then the page uses the reader and production omits drafts', async () => {
     const pageSource = readFileSync(path.join(__dirname, 'page.tsx'), 'utf8');
     expect(pageSource).toContain('getPosts()');
@@ -30,16 +30,21 @@ describe('given /words', () => {
 
     setNodeEnv('production');
     await renderServer(
-      await WordsIndex({ posts: getPosts({ root: fixturesRoot }) }),
+      await PostsIndex({ posts: getPosts({ root: fixturesRoot }) }),
     );
+
+    expect(
+      screen.queryByRole('heading', { name: 'Posts belong here' }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByText('project')).toHaveAttribute('data-kind', 'project');
 
     const hrefs = screen
       .getAllByRole('link')
       .map((link) => link.getAttribute('href'));
     expect(hrefs).toEqual([
-      '/words/newer-post',
-      '/words/sample-post',
-      '/words/older-post',
+      '/posts/newer-post',
+      '/posts/sample-post',
+      '/posts/older-post',
     ]);
     expect(
       screen.queryByRole('link', { name: /Draft Post/ }),

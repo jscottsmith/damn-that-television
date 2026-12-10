@@ -1,7 +1,8 @@
 import path from 'node:path';
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import { getPost, getPosts } from '../../../../lib/content/read';
 import { renderServer } from '../../../../test/render-server';
+import Layout from './layout';
 import {
   PostArticle,
   buildPostMetadata,
@@ -33,6 +34,7 @@ function post(overrides: Partial<ContentPost> = {}): ContentPost {
     description: 'Post description',
     publishedOn: '2024-01-01T00:00:00Z',
     draft: false,
+    kind: 'article',
     tags: [],
     hero: '',
     heroAlt: '',
@@ -46,7 +48,7 @@ function post(overrides: Partial<ContentPost> = {}): ContentPost {
   };
 }
 
-describe('given /words/[uid]', () => {
+describe('given /posts/[uid]', () => {
   test('then generateMetadata reads frontmatter and falls back to the title', async () => {
     const metadata = await generateMetadata({
       params: Promise.resolve({ uid: 'archaic-horizon-net-label' }),
@@ -58,7 +60,7 @@ describe('given /words/[uid]', () => {
     expect(metadata.description).toContain('electronic music net label');
     expect(metadata.openGraph?.images).toEqual([
       expect.objectContaining({
-        url: '/content-images/words/archaic-horizon-net-label/meta.jpg',
+        url: '/content-images/posts/archaic-horizon-net-label/meta.jpg',
       }),
     ]);
 
@@ -105,11 +107,27 @@ describe('given /words/[uid]', () => {
         name: 'Archaic Horizon, an Experimental Electronic Netlabel',
       }),
     ).toBeInTheDocument();
-    expect(screen.getByText('project')).toBeInTheDocument();
+    expect(screen.getByText('project')).toHaveAttribute('data-kind', 'project');
+    expect(
+      within(screen.getByRole('list', { name: 'Tags' })).queryByText('project'),
+    ).not.toBeInTheDocument();
     const hero = screen.getByRole('img', {
       name: 'Archaic Horizon logotype',
     });
     expect(hero.getAttribute('style') ?? '').toContain('data:image/svg+xml');
     expect(screen.getByText(/In late 2006/)).toBeInTheDocument();
+  });
+
+  test('then the back link returns to the posts index', async () => {
+    await renderServer(
+      <Layout>
+        <div>Post</div>
+      </Layout>,
+    );
+
+    expect(screen.getByRole('link', { name: 'Back' })).toHaveAttribute(
+      'href',
+      '/posts',
+    );
   });
 });

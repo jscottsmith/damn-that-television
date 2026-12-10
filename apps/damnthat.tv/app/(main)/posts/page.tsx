@@ -1,3 +1,4 @@
+import { Badge } from '@workspace/ui/components/badge';
 import { Prose } from '@workspace/ui/components/typography/prose';
 import { ArrowRightIcon } from '@heroicons/react/24/outline';
 import Link from 'next/link';
@@ -16,7 +17,7 @@ function imageSize(src: string) {
   return contentImageDimensions(src) ?? { width: 1200, height: 1200 };
 }
 
-export async function WordsIndex({ posts }: { posts: ContentPost[] }) {
+export async function PostsIndex({ posts }: { posts: ContentPost[] }) {
   const items = await Promise.all(
     posts.map(async (post) => ({
       post,
@@ -32,9 +33,6 @@ export async function WordsIndex({ posts }: { posts: ContentPost[] }) {
 
   return (
     <nav>
-      <header className="mb-3 md:mb-6 xl:mb-8">
-        <h2 className="text-center text-2xl font-medium">Words belong here</h2>
-      </header>
       <ul className="space-y-2 md:space-y-4">
         {items.map(({ post, description }) => {
           const thumb = imageSize(post.thumb);
@@ -43,7 +41,7 @@ export async function WordsIndex({ posts }: { posts: ContentPost[] }) {
             <li key={post.uid} className="text-xl font-light">
               <SurfaceInteractiveSimple asChild>
                 <Link
-                  href={`/words/${post.uid}`}
+                  href={`/posts/${post.uid}`}
                   className="-m-2 flex flex-row flex-wrap items-center gap-2 p-2 md:gap-4 lg:flex-nowrap"
                 >
                   <div className="bg-muted flex aspect-square w-48 shrink-0 items-center justify-center rounded-md">
@@ -67,11 +65,12 @@ export async function WordsIndex({ posts }: { posts: ContentPost[] }) {
                           {description}
                         </Prose>
                       ) : null}
-                      {post.tags.length > 0 && (
-                        <div className="mt-3">
+                      <div className="mt-3 flex flex-wrap items-center gap-2">
+                        <Badge data-kind={post.kind}>{post.kind}</Badge>
+                        {post.tags.length > 0 ? (
                           <Tags tags={post.tags} />
-                        </div>
-                      )}
+                        ) : null}
+                      </div>
                     </div>
                     <ArrowRightIcon className="text-muted-foreground mr-2 h-6 w-6 shrink-0 transition-transform duration-300 group-hover:translate-x-2" />
                   </div>
@@ -86,5 +85,5 @@ export async function WordsIndex({ posts }: { posts: ContentPost[] }) {
 }
 
 export default function Page() {
-  return <WordsIndex posts={getPosts()} />;
+  return <PostsIndex posts={getPosts()} />;
 }

@@ -76,9 +76,11 @@ function Swimlane({ children, className }: SwimlaneProps) {
       <div className="w-full min-w-0 overflow-x-visible" ref={emblaRef}>
         <div className="-ml-3 flex flex-nowrap">
           {slides.map((slide, index) => (
+            // Percentage widths grow with the lane. Cap every slide so
+            // square media stays card-sized.
             <div
               key={index}
-              className="min-w-0 flex-[0_0_80%] pl-3 md:flex-[0_0_45%] lg:flex-[0_0_32%]"
+              className="max-w-80 min-w-0 flex-[0_0_80%] pl-3 md:flex-[0_0_45%] lg:flex-[0_0_32%]"
               role="group"
               aria-roledescription="slide"
             >
