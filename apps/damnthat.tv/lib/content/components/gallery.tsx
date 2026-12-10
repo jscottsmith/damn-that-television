@@ -11,11 +11,13 @@ export function Gallery({
   variant = 'carousel',
   columns = 1,
   caption,
+  className,
   children,
 }: {
   variant?: GalleryVariant;
   columns?: number;
   caption?: string;
+  className?: string;
   children?: ReactNode;
 }) {
   const items = Children.toArray(children);
@@ -36,7 +38,11 @@ export function Gallery({
 
   return (
     <SectionSpacing asChild>
-      <section data-content-block="gallery" data-variant={variant}>
+      <section
+        data-content-block="gallery"
+        data-variant={variant}
+        className={className}
+      >
         {media}
         {caption ? (
           <footer
