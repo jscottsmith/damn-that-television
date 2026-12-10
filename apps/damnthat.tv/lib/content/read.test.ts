@@ -18,7 +18,8 @@ describe('given a fixture post', () => {
 
     expect(post).toMatchObject({
       title: 'Fixture Title',
-      hero: '/content-images/words/sample-post/hero.jpg',
+      kind: 'article',
+      hero: '/content-images/posts/sample-post/hero.jpg',
     });
     expect(post?.body).toContain('Fixture body paragraph');
   });
@@ -64,6 +65,36 @@ describe('given repository content', () => {
     });
     expect(resume.awards.map((award) => award.title)).toContain(
       'Magna Cum Laude',
+    );
+
+    const archaicHorizon = resume.links
+      .flatMap((group) => group.items)
+      .find((item) => item.label === 'Archaic Horizon');
+    expect(archaicHorizon?.href).toBe('/posts/archaic-horizon-net-label');
+    expect(JSON.stringify(resume.links)).not.toContain(
+      '/words/archaic-horizon-net-label',
+    );
+  });
+});
+
+describe('given repository posts', () => {
+  test('then each published post has its kind', () => {
+    const archaic = getPost('archaic-horizon-net-label');
+    const reactPost = getPost('react-16s-stellar-new-portal-api');
+
+    expect(archaic?.kind).toBe('project');
+    expect(archaic?.tags).not.toContain('project');
+    expect(reactPost?.kind).toBe('article');
+  });
+});
+
+describe('given a blank kind', () => {
+  test('then reading posts throws', () => {
+    const root = path.join(__dirname, 'fixtures/missing-kind');
+
+    expect(() => getPosts({ root })).toThrow(/kind must be a non-empty string/);
+    expect(() => getPost('blank-post', { root })).toThrow(
+      /kind must be a non-empty string/,
     );
   });
 });

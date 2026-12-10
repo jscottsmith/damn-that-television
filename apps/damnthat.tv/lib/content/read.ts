@@ -23,6 +23,7 @@ type PostFrontmatter = {
   description?: string;
   publishedOn?: string;
   draft?: boolean;
+  kind?: unknown;
   tags?: string[];
   image?: string;
   imageAlt?: string;
@@ -73,20 +74,30 @@ function publishedTime(value: string): number {
   return Number.isNaN(time) ? 0 : time;
 }
 
+function readKind(value: unknown, uid: string): string {
+  if (typeof value !== 'string' || value.trim() === '') {
+    throw new Error(`Post "${uid}" kind must be a non-empty string`);
+  }
+
+  return value.trim();
+}
+
 function readPost(filePath: string, root: string): ContentPost {
   const source = readFileSync(filePath, 'utf8');
   const { data, content } = matter(source);
   const frontmatter = data as PostFrontmatter;
   const directory = path.dirname(filePath);
+  const uid = path.basename(directory);
   const image = frontmatter.image ?? '';
   const thumb = frontmatter.thumb || image;
 
   return {
-    uid: path.basename(directory),
+    uid,
     title: frontmatter.title ?? '',
     description: frontmatter.description ?? '',
     publishedOn: frontmatter.publishedOn ?? '',
     draft: frontmatter.draft === true,
+    kind: readKind(frontmatter.kind, uid),
     tags: frontmatter.tags ?? [],
     hero: resolveContentImageSrc(root, directory, image),
     heroAlt: frontmatter.imageAlt ?? '',
@@ -103,15 +114,15 @@ function readPost(filePath: string, root: string): ContentPost {
 
 function readPosts(options?: ContentRootOptions): ContentPost[] {
   const root = contentRoot(options);
-  const wordsDirectory = path.join(root, 'words');
+  const postsDirectory = path.join(root, 'posts');
 
-  if (!existsSync(wordsDirectory)) {
+  if (!existsSync(postsDirectory)) {
     return [];
   }
 
-  return readdirSync(wordsDirectory, { withFileTypes: true })
+  return readdirSync(postsDirectory, { withFileTypes: true })
     .filter((entry) => entry.isDirectory())
-    .map((entry) => path.join(wordsDirectory, entry.name, 'index.mdx'))
+    .map((entry) => path.join(postsDirectory, entry.name, 'index.mdx'))
     .filter((filePath) => existsSync(filePath))
     .map((filePath) => readPost(filePath, root));
 }

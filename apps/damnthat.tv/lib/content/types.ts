@@ -4,6 +4,7 @@ export type ContentPost = {
   description: string;
   publishedOn: string;
   draft: boolean;
+  kind: string;
   tags: string[];
   hero: string;
   heroAlt: string;
