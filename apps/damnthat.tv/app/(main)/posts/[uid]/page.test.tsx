@@ -101,12 +101,17 @@ describe('given /posts/[uid]', () => {
     const article = getPost('archaic-horizon-net-label');
     await renderServer(await PostArticle({ post: article! }));
 
-    expect(
-      screen.getByRole('heading', {
-        level: 1,
-        name: 'Archaic Horizon, an Experimental Electronic Netlabel',
-      }),
-    ).toBeInTheDocument();
+    const title = screen.getByRole('heading', {
+      level: 1,
+      name: 'Archaic Horizon, an Experimental Electronic Netlabel',
+    });
+    const description = screen.getByText(
+      'Archaic Horizon was an electronic music net label active from 2006 to 2016. All music is provided for free and hosted by the Internet Archive.',
+    );
+    expect(title).toBeInTheDocument();
+    expect(title.compareDocumentPosition(description)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
     expect(screen.getByText('project')).toHaveAttribute('data-kind', 'project');
     expect(
       within(screen.getByRole('list', { name: 'Tags' })).queryByText('project'),
@@ -116,6 +121,15 @@ describe('given /posts/[uid]', () => {
     });
     expect(hero.getAttribute('style') ?? '').toContain('data:image/svg+xml');
     expect(screen.getByText(/In late 2006/)).toBeInTheDocument();
+  });
+
+  test('then an empty description is omitted', async () => {
+    await renderServer(
+      await PostArticle({ post: post({ description: '', body: 'Post body' }) }),
+    );
+
+    expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument();
+    expect(screen.queryByText('Post description')).not.toBeInTheDocument();
   });
 
   test('then the back link returns to the posts index', async () => {
