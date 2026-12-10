@@ -1,4 +1,5 @@
 import { Badge } from '@workspace/ui/components/badge';
+import { Prose } from '@workspace/ui/components/typography/prose';
 import { notFound } from 'next/navigation';
 import { ContentImage } from '@/components/content-image';
 import type { Metadata } from 'next';
@@ -72,6 +73,13 @@ export async function PostArticle({ post }: { post: ContentPost }) {
     contentRoot,
     directory: post.directory,
   });
+  const description = post.description
+    ? await renderContentMdx(post.description, {
+        contentRoot,
+        directory: post.directory,
+        prose: false,
+      })
+    : null;
   const hero = imageSize(post.hero);
 
   return (
@@ -88,10 +96,15 @@ export async function PostArticle({ post }: { post: ContentPost }) {
           />
         ) : null}
         <div className="my-8 xl:my-12">
-          <h1 className="font-futura text-foreground mb-3 text-center text-4xl font-medium text-balance md:text-6xl">
+          <h1 className="font-futura text-foreground text-center text-4xl font-medium text-balance md:text-6xl">
             {post.title}
           </h1>
-          <div className="mb-3 flex flex-wrap items-center justify-center gap-2">
+          {description ? (
+            <Prose className="prose-md mx-auto mt-4 text-center text-balance">
+              {description}
+            </Prose>
+          ) : null}
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
             <Badge data-kind={post.kind}>{post.kind}</Badge>
             <Tags tags={post.tags} />
           </div>
