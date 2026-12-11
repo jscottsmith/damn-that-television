@@ -12,27 +12,12 @@ jest.mock('@/components/code-block', () => ({
   ),
 }));
 
-function fontWithGlyphs(count: number): Buffer {
-  const maxp = Buffer.alloc(6);
-  maxp.writeUInt32BE(0x00005000, 0);
-  maxp.writeUInt16BE(count, 4);
-
-  const header = Buffer.alloc(28);
-  header.writeUInt32BE(0x00010000, 0);
-  header.writeUInt16BE(1, 4);
-  header.write('maxp', 12, 'ascii');
-  header.writeUInt32BE(28, 20);
-  header.writeUInt32BE(maxp.length, 24);
-
-  return Buffer.concat([header, maxp]);
-}
-
 describe('given a file download in post content', () => {
   test('then it renders a hover card with the file details and a download link', async () => {
     const root = mkdtempSync(path.join(tmpdir(), 'content-download-'));
     const directory = path.join(root, 'posts', 'face');
     mkdirSync(directory, { recursive: true });
-    writeFileSync(path.join(directory, 'face.otf'), fontWithGlyphs(42));
+    writeFileSync(path.join(directory, 'face.otf'), Buffer.alloc(34));
 
     const components = createContentMdxComponents({
       contentRoot: root,
@@ -58,7 +43,6 @@ describe('given a file download in post content', () => {
     expect(screen.getByText('face.otf')).toBeInTheDocument();
     expect(screen.getByText('OpenType')).toBeInTheDocument();
     expect(screen.getByText('34 B')).toBeInTheDocument();
-    expect(screen.getByText('42 glyphs')).toBeInTheDocument();
   });
 
   test('then a path that is not a downloadable file renders nothing', async () => {

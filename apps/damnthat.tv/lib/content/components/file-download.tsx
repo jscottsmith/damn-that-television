@@ -22,12 +22,6 @@ function detailItems(details: ContentFileDetails, label: string): string[] {
     items.push(formatFileSize(details.bytes));
   }
 
-  if (details.glyphs != null) {
-    items.push(
-      `${details.glyphs} ${details.glyphs === 1 ? 'glyph' : 'glyphs'}`,
-    );
-  }
-
   return items;
 }
 
