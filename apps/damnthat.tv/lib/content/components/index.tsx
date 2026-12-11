@@ -1,8 +1,10 @@
 import path from 'node:path';
 import { ContentImage } from '@/components/content-image';
+import { resolveContentFileSrc } from '../files';
 import { readImageSize, resolveContentImageSrc } from '../images';
 import { CodeBlock } from './code-block';
 import { Embed } from './embed';
+import { FileDownload } from './file-download';
 import { Gallery } from './gallery';
 import { MarkdownPre } from './markdown-code';
 import { Media } from './media';
@@ -29,6 +31,21 @@ export function createContentMdxComponents(input: {
     ...(input.prose === false ? {} : proseBlocks),
     Gallery,
     Swimlane,
+    FileDownload: (props: {
+      src: string;
+      title?: string;
+      description?: string;
+    }) => (
+      <FileDownload
+        {...props}
+        src={resolveContentFileSrc(
+          input.contentRoot,
+          input.directory,
+          props.src,
+        )}
+        contentRoot={input.contentRoot}
+      />
+    ),
     Media: (props: Parameters<typeof Media>[0]) => (
       <Media
         {...props}
