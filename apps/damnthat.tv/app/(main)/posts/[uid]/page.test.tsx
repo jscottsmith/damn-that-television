@@ -2,7 +2,6 @@ import path from 'node:path';
 import { screen, within } from '@testing-library/react';
 import { getPost, getPosts } from '../../../../lib/content/read';
 import { renderServer } from '../../../../test/render-server';
-import Layout from './layout';
 import {
   PostArticle,
   buildPostMetadata,
@@ -134,11 +133,10 @@ describe('given /posts/[uid]', () => {
 
   test('then the back link returns to the posts index', async () => {
     await renderServer(
-      <Layout>
-        <div>Post</div>
-      </Layout>,
+      await PostArticle({ post: post({ description: '', body: 'Post body' }) }),
     );
 
+    expect(document.body.querySelectorAll('header')).toHaveLength(1);
     expect(screen.getByRole('link', { name: 'Back' })).toHaveAttribute(
       'href',
       '/posts',
