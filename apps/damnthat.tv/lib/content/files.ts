@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { defaultContentRoot } from './images';
 
@@ -35,7 +35,6 @@ export type ContentFileDetails = {
   filename: string;
   format: string;
   bytes: number | null;
-  glyphs: number | null;
 };
 
 export function resolveContentFileSrc(
@@ -137,54 +136,12 @@ export function readContentFileDetails(filePath: string): ContentFileDetails {
     (extension ? extension.slice(1).toUpperCase() : 'File');
 
   if (!existsSync(filePath)) {
-    return { filename, format, bytes: null, glyphs: null };
+    return { filename, format, bytes: null };
   }
-
-  const isFont = extension === '.otf' || extension === '.ttf';
 
   return {
     filename,
     format,
     bytes: statSync(filePath).size,
-    glyphs: isFont ? readGlyphCount(readFileSync(filePath)) : null,
   };
-}
-
-function readGlyphCount(buffer: Buffer): number | null {
-  if (buffer.length < 12) {
-    return null;
-  }
-
-  const signature = buffer.readUInt32BE(0);
-  const isFont =
-    signature === 0x00010000 || buffer.toString('ascii', 0, 4) === 'OTTO';
-  if (!isFont) {
-    return null;
-  }
-
-  const numTables = buffer.readUInt16BE(4);
-  let offset = 12;
-
-  for (let index = 0; index < numTables; index += 1) {
-    if (offset + 16 > buffer.length) {
-      return null;
-    }
-
-    const tag = buffer.toString('ascii', offset, offset + 4);
-    const tableOffset = buffer.readUInt32BE(offset + 8);
-    const tableLength = buffer.readUInt32BE(offset + 12);
-    offset += 16;
-
-    if (tag !== 'maxp') {
-      continue;
-    }
-
-    if (tableLength < 6 || tableOffset + 6 > buffer.length) {
-      return null;
-    }
-
-    return buffer.readUInt16BE(tableOffset + 4);
-  }
-
-  return null;
 }
