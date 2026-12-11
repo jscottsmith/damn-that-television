@@ -7,9 +7,9 @@ export default function Layout(props: PropsWithChildren) {
   return (
     <Surface
       variant="default"
-      className="flex min-h-screen items-center justify-center py-24 md:py-40"
+      className="flex min-h-screen items-center justify-center pb-24 sm:py-40"
     >
-      <SiteWrapper className="w-full max-w-screen-2xl">
+      <SiteWrapper className="w-full max-w-screen-2xl px-0">
         <Card>
           <article className="max-w-none overflow-x-clip p-3 md:p-12 xl:p-24">
             {props.children}

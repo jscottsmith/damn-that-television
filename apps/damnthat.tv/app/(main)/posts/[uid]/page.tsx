@@ -1,8 +1,10 @@
+import { ArrowLeftIcon } from '@heroicons/react/24/outline';
 import { Badge } from '@workspace/ui/components/badge';
 import { Prose } from '@workspace/ui/components/typography/prose';
+import type { Metadata } from 'next';
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ContentImage } from '@/components/content-image';
-import type { Metadata } from 'next';
 import Tags from '../component/tags';
 import {
   contentImageDimensions,
@@ -85,6 +87,12 @@ export async function PostArticle({ post }: { post: ContentPost }) {
   return (
     <>
       <header className="mb-8 xl:mb-12">
+        <nav className="mb-3 md:mb-6 xl:mb-8">
+          <Link href="/posts" className="text-md flex items-center gap-2">
+            <ArrowLeftIcon className="w-6" />
+            Back
+          </Link>
+        </nav>
         {post.hero ? (
           <ContentImage
             src={post.hero}
