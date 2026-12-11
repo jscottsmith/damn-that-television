@@ -13,7 +13,7 @@ export const MESSAGE_TYPES = {
 } as const;
 
 const WINGS_URL = 'https://wings-mu.vercel.app';
-const IDLE_MS = 30_000;
+const IDLE_MS = 600_000;
 const UNLOAD_DELAY_MS = 2000;
 
 type OpenMode = 'manual' | 'idle';
