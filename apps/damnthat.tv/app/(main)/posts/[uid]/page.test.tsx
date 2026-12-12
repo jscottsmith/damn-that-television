@@ -54,7 +54,7 @@ describe('given /posts/[uid]', () => {
     });
 
     expect(metadata.title).toBe(
-      'Archaic Horizon, an Experimental Electronic Netlabel',
+      'Archaic Horizon, an Experimental Electronic Netlabel | Damn that television!',
     );
     expect(metadata.description).toContain('electronic music net label');
     expect(metadata.openGraph?.images).toEqual([
@@ -65,7 +65,7 @@ describe('given /posts/[uid]', () => {
 
     expect(
       buildPostMetadata(post({ metaTitle: '', title: 'Fallback title' })).title,
-    ).toBe('Fallback title');
+    ).toBe('Fallback title | Damn that television!');
   });
 
   test('then a missing uid or a production draft calls notFound', () => {

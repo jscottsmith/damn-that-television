@@ -1,5 +1,6 @@
 import clsx from 'clsx';
 import type { Metadata, Viewport } from 'next';
+import { METADATA } from '@/constants/app';
 import { Providers } from './providers';
 import { Poppins } from 'next/font/google';
 import localFont from 'next/font/local';
@@ -80,9 +81,9 @@ const poppins = Poppins({
 });
 
 export const metadata: Metadata = {
-  title: 'Design System',
-  metadataBase: new URL('https://damnthat.tv'),
-  description: 'Damnthat.tv | Design System',
+  title: METADATA.title,
+  metadataBase: new URL(METADATA.baseUrl),
+  description: METADATA.description,
   icons: {
     apple: '/apple-touch-icon.png',
   },

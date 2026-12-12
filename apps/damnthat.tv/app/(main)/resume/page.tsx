@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { METADATA } from '@/constants/app';
+import { pageTitle } from '@/constants/app';
 import { defaultContentRoot } from '../../../lib/content/images';
 import { getResume } from '../../../lib/content/read';
 import { renderContentMdx } from '../../../lib/content/render';
@@ -11,7 +11,7 @@ import { Resume } from './Resume';
 import { createResumeMdxComponents } from './mdx';
 
 export const metadata: Metadata = {
-  title: `Résumé | J Scott Smith | ${METADATA.title}`,
+  title: pageTitle('Résumé | J Scott Smith'),
   description:
     'Résumé of J Scott Smith, engineering leader and creative developer.',
 };

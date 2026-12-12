@@ -6,6 +6,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ContentImage } from '@/components/content-image';
+import { pageTitle } from '@/constants/app';
 import Tags from '../component/tags';
 import {
   contentImageDimensions,
@@ -53,10 +54,10 @@ export function buildPostMetadata(post: ContentPost): Metadata {
     : undefined;
 
   return {
-    title,
+    title: pageTitle(title),
     description,
     openGraph: {
-      title,
+      title: pageTitle(title),
       description,
       images,
     },
