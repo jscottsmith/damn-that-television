@@ -1,8 +1,10 @@
 import { Badge } from '@workspace/ui/components/badge';
 import { Prose } from '@workspace/ui/components/typography/prose';
 import { ArrowRightIcon } from '@heroicons/react/24/outline';
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ContentImage } from '@/components/content-image';
+import { pageTitle } from '@/constants/app';
 import Tags from './component/tags';
 import { SurfaceInteractiveSimple } from '@/components/surface-interactive';
 import {
@@ -12,6 +14,10 @@ import {
 import { getPosts } from '../../../lib/content/read';
 import { renderContentMdx } from '../../../lib/content/render';
 import type { ContentPost } from '../../../lib/content/types';
+
+export const metadata: Metadata = {
+  title: pageTitle('Projects, Articles & More'),
+};
 
 function imageSize(src: string) {
   return contentImageDimensions(src) ?? { width: 1200, height: 1200 };

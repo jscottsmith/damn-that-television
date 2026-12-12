@@ -3,7 +3,7 @@ import path from 'node:path';
 import { screen } from '@testing-library/react';
 import { getPosts } from '../../../lib/content/read';
 import { renderServer } from '../../../test/render-server';
-import { PostsIndex } from './page';
+import { metadata, PostsIndex } from './page';
 
 jest.mock('../../../lib/content/render', () => ({
   renderContentMdx: async (source: string) => source,
@@ -23,6 +23,12 @@ afterEach(() => {
 const removedClient = ['pris', 'micio'].join('');
 
 describe('given /posts', () => {
+  test('then the title names the index', () => {
+    expect(metadata.title).toBe(
+      'Projects, articles and more | Damn that television!',
+    );
+  });
+
   test('then the page uses the reader and production omits drafts', async () => {
     const pageSource = readFileSync(path.join(__dirname, 'page.tsx'), 'utf8');
     expect(pageSource).toContain('getPosts()');
