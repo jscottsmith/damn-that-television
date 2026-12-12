@@ -124,7 +124,17 @@ describe('given a fixture MDX body', () => {
     const body = readFileSync(path.join(fixtureDirectory, 'body.mdx'), 'utf8');
     await renderServer(renderCompiledMdx(compiledMdx(body)));
 
-    expect(screen.getByText('Gallery caption')).toBeInTheDocument();
+    const gallery = screen
+      .getByText('Gallery caption')
+      .closest('[data-content-block="gallery"]');
+
+    expect(gallery).toHaveClass(
+      'grid',
+      'grid-cols-1',
+      'gap-4',
+      'md:grid-cols-2',
+    );
+    expect(gallery?.querySelector('footer')).toHaveClass('col-span-full');
     expect(screen.getByText('Swimlane caption')).toBeInTheDocument();
     expect(
       screen
