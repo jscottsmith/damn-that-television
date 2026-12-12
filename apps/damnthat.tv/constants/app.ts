@@ -67,3 +67,7 @@ export const METADATA = {
   siteDomain: 'Damnthat.tv',
   baseUrl: 'https://damnthat.tv',
 } as const;
+
+export function pageTitle(title: string) {
+  return `${title} | ${METADATA.title}`;
+}
