@@ -67,7 +67,7 @@ export function Footer() {
                 <ThemeOptions />
               </nav>
 
-              <section className="flex w-full flex-wrap items-end justify-center sm:justify-between">
+              <section className="flex w-full flex-wrap items-end justify-center gap-y-3 sm:justify-between">
                 <Prose className="prose-sm max-w-none gap-2 self-end justify-self-stretch pt-8">
                   <Title
                     as="h4"
@@ -75,20 +75,22 @@ export function Footer() {
                   >
                     {METADATA.title}
                   </Title>
-                  <p className="w-full text-center">{METADATA.description}</p>
+                  <p className="w-full text-center text-balance">
+                    {METADATA.description}
+                  </p>
                 </Prose>
-                <Prose className="prose-sm flex gap-4">
-                  <span>
+                <Prose className="prose-sm flex w-full max-w-none flex-wrap items-center justify-center gap-x-4 sm:w-auto sm:flex-nowrap sm:justify-start">
+                  <span className="shrink-0 whitespace-nowrap">
                     <span>{new Date().getFullYear()}</span>{' '}
                     <a target="_blank" href={ISC_LICENSE_LINK}>
                       ISC
                     </a>
                   </span>
-                  <span>
+                  <span className="shrink-0 whitespace-nowrap">
                     Smile if you&apos;re not an agent, it&apos;s ok.{' '}
                     <span className="text-lg leading-none">☺︎</span>
                   </span>
-                  <span>
+                  <span className="shrink-0 whitespace-nowrap">
                     <a
                       target="_blank"
                       href={GITHUB_REPO_URL}
