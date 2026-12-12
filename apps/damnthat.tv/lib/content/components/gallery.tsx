@@ -32,7 +32,9 @@ export function Gallery({
         data-content-block="gallery"
         data-variant={variant}
         className={
-          isGrid ? twMerge('grid grid-cols-1 gap-4', className) : className
+          isGrid
+            ? twMerge('grid grid-cols-1 gap-x-3 gap-y-4', className)
+            : className
         }
       >
         {isGrid ? (
