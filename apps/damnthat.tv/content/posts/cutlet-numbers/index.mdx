@@ -17,7 +17,7 @@ metaImage: './gallery/cutlet-intro.jpg'
 
 Cutlet rethinks how signage numerals meet the wall. This system of numbers integrates each numeral with a uniform wall bracket, making the attachment part of the design rather than an afterthought. The glyphs draw on geometric and stenciled typeforms and take cues from the typeface Monolith, while a playful style, bold simplicity, and a colorful palette reference Memphis Design. The result is a display that is boldly and uniquely anchored.
 
-<Gallery variant="grid" columns={1} className="mx-auto lg:w-1/2">
+<Gallery variant="grid" className="mx-auto w-full md:w-1/2">
   <Media
     src="./gallery/cutlet-intro.jpg"
     alt="Mint wall bracket beside a purple numeral 2, with the slit the mount slides into"
@@ -34,7 +34,7 @@ Taking inspiration from the [Monolith typeface](/posts/monolith-black) and vario
 
 The numbers are composed of a flat plane with a narrow slit which allows the uniform mounts to slide into. Designed with rational, geometric forms the numbers are sliced at 30° mirroring the angle of the bracket. The cuts are positioned so that they imply or emphasize counters and strokes in an otherwise solid plane. The brackets then provides the ability to attach to a surface while projecting each numeral away from the wall.
 
-<Gallery variant="grid" columns={1}>
+<Gallery variant="grid">
   <Media
     src="./gallery/cutlet-illustration.jpg"
     alt="Cutlet numerals as solid glyphs above outlined forms showing each bracket"
@@ -47,7 +47,6 @@ The numbers are composed of a flat plane with a narrow slit which allows the uni
 
 <Gallery
   variant="carousel"
-  columns={1}
   caption="The full Cutlet set, from the front and from either side."
 >
   <Media
@@ -76,7 +75,11 @@ The numbers are composed of a flat plane with a narrow slit which allows the uni
   />
 </Gallery>
 
-<Gallery variant="grid" columns={2} caption="Detail renders of 123 and 1487.">
+<Gallery
+  variant="grid"
+  className="md:grid-cols-2"
+  caption="Detail renders of 123 and 1487."
+>
   <Media
     src="./gallery/render-123.jpg"
     alt="Perspective render of Cutlet numerals 1, 2, and 3"
@@ -99,11 +102,7 @@ The numbers are composed of a flat plane with a narrow slit which allows the uni
 
 The numbers and brackets pieces were CNC'd from acrylic. Brackets were then assembled and attached to the numerals. Each was then mounted to sheet metal.
 
-<Gallery
-  variant="grid"
-  columns={1}
-  caption="Prototype numerals mounted on a panel."
->
+<Gallery variant="grid" caption="Prototype numerals mounted on a panel.">
   <Media
     src="./gallery/cutlet-numbers-photo-full.jpg"
     alt="Prototype Cutlet numerals mounted on a panel against a brick wall"
@@ -116,7 +115,7 @@ The numbers and brackets pieces were CNC'd from acrylic. Brackets were then asse
 
 <Gallery
   variant="grid"
-  columns={2}
+  className="md:grid-cols-2"
   caption="Detail photos of the prototype brackets."
 >
   <Media

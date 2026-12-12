@@ -19,7 +19,7 @@ export async function renderContentMdx(
       ...input.components,
     },
     options: {
-      // Posts use JSX expressions such as `columns={2}`. The résumé narrative uses MDX components.
+      // Posts use JSX expressions such as `className="md:grid-cols-2"`. The résumé narrative uses MDX components.
       parseFrontmatter: false,
       blockJS: false,
     },
