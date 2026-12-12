@@ -131,7 +131,8 @@ describe('given a fixture MDX body', () => {
     expect(gallery).toHaveClass(
       'grid',
       'grid-cols-1',
-      'gap-4',
+      'gap-x-3',
+      'gap-y-4',
       'md:grid-cols-2',
     );
     expect(gallery?.querySelector('footer')).toHaveClass('col-span-full');
