@@ -66,5 +66,8 @@ describe('given a content file path', () => {
     ).toThrow(/escapes content root/);
     expect(resolveContentFile(root, ['..', 'secret.otf'])).toBeNull();
     expect(resolveContentFile(root, ['posts', 'face', 'notes.md'])).toBeNull();
+    expect(resolveContentFile(root, ['posts', 'face', 'clip.mp4'])).toBe(
+      path.join(root, 'posts', 'face', 'clip.mp4'),
+    );
   });
 });
