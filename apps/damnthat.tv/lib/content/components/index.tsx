@@ -1,5 +1,9 @@
 import path from 'node:path';
 import { ContentImage } from '@/components/content-image';
+import {
+  InlinePlayer,
+  type InlinePlayerProps,
+} from '@workspace/ui/components/inline-player';
 import { resolveContentFileSrc } from '../files';
 import { readImageSize, resolveContentImageSrc } from '../images';
 import { CodeBlock } from './code-block';
@@ -8,7 +12,6 @@ import { FileDownload } from './file-download';
 import { Gallery } from './gallery';
 import { MarkdownPre } from './markdown-code';
 import { Media } from './media';
-import { Video } from './video';
 import { proseBlocks } from './prose-blocks';
 import { Swimlane } from './swimlane';
 
@@ -54,16 +57,19 @@ export function createContentMdxComponents(input: {
         contentRoot={input.contentRoot}
       />
     ),
-    Video: (props: { src: string; label: string }) => (
-      <Video
-        {...props}
-        src={resolveContentFileSrc(
-          input.contentRoot,
-          input.directory,
-          props.src,
-        )}
-      />
-    ),
+    Video: ({ src, poster, ...props }: InlinePlayerProps) => {
+      if (!src) {
+        return null;
+      }
+
+      return (
+        <InlinePlayer
+          {...props}
+          src={resolveContentFileSrc(input.contentRoot, input.directory, src)}
+          poster={poster ? resolve(poster) : undefined}
+        />
+      );
+    },
     CodeBlock,
     Embed,
     pre: MarkdownPre,
