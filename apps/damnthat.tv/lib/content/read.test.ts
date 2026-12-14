@@ -19,6 +19,9 @@ describe('given a fixture post', () => {
     expect(post).toMatchObject({
       title: 'Fixture Title',
       kind: 'article',
+      company: '',
+      companyHref: '',
+      role: '',
       hero: '/content-images/posts/sample-post/hero.jpg',
       metaDescription: 'Fixture description',
     });
@@ -26,6 +29,13 @@ describe('given a fixture post', () => {
       'Published after the fixture.',
     );
     expect(post?.body).toContain('Fixture body paragraph');
+  });
+
+  test('then a project can name the company and role', () => {
+    const post = getPost('newer-post', { root: fixturesRoot });
+
+    expect(post?.company).toBe('Fixture Studio');
+    expect(post?.role).toBe('Designer');
   });
 });
 
@@ -88,6 +98,9 @@ describe('given repository posts', () => {
     const tubeDudes = getPost('tube-dudes');
 
     expect(archaic?.kind).toBe('project');
+    expect(archaic?.company).toBe('');
+    expect(archaic?.companyHref).toBe('');
+    expect(archaic?.role).toBe('');
     expect(archaic?.tags).not.toContain('project');
     expect(reactPost?.kind).toBe('article');
     expect(tubeDudes?.kind).toBe('sketch');
@@ -195,6 +208,13 @@ describe('given repository posts', () => {
     expect(burger?.description).toContain('Click and drag');
     expect(burger?.tags).toEqual(['canvas', 'sliders']);
     expect(burger?.body).toContain('https://codepen.io/jscottsmith/pen/EEmawe');
+
+    const lifesGood = getPost('lifes-good-when-you-play-more');
+    expect(lifesGood?.title).toBe("Life's good when you play more");
+    expect(lifesGood?.publishedOn).toBe('2016-04-01');
+    expect(lifesGood?.company).toBe('HAUS');
+    expect(lifesGood?.companyHref).toBe('/resume#haus');
+    expect(lifesGood?.role).toBe('Frontend Developer');
   });
 });
 

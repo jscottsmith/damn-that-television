@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { ContentImage } from '@/components/content-image';
 import { pageTitle } from '@/constants/app';
+import Credit from '../component/credit';
 import { PostedIn } from '../component/posted-in';
 import Tags from '../component/tags';
 import { postsListingHref } from '../posts-query';
@@ -111,6 +112,12 @@ export async function PostArticle({ post }: { post: ContentPost }) {
               {description}
             </Prose>
           ) : null}
+          <Credit
+            role={post.role}
+            company={post.company}
+            companyHref={post.companyHref}
+            className="text-muted-foreground mt-4 text-center text-balance"
+          />
           <div className="mt-4 flex w-full flex-wrap items-center justify-center gap-3 *:mx-auto">
             <PostedIn
               kind={post.kind}
