@@ -4,6 +4,7 @@ import {
   LanguageIcon,
   PaintBrushIcon,
   PencilSquareIcon,
+  PlayIcon,
   PuzzlePieceIcon,
   RectangleStackIcon,
   SparklesIcon,
@@ -41,6 +42,11 @@ export const routes: AppChromeRoutes = {
         title: 'Inputs',
         absolutePath: '/inputs',
         icon: PencilSquareIcon,
+      },
+      player: {
+        title: 'Player',
+        absolutePath: '/player',
+        icon: PlayIcon,
       },
       surfaces: {
         title: 'Surfaces',

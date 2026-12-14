@@ -11,6 +11,7 @@ const FILE_EXTENSIONS = new Set([
   '.woff2',
   '.zip',
   '.pdf',
+  '.mp4',
 ]);
 
 const CONTENT_TYPES: Record<string, string> = {
@@ -20,6 +21,7 @@ const CONTENT_TYPES: Record<string, string> = {
   '.woff2': 'font/woff2',
   '.zip': 'application/zip',
   '.pdf': 'application/pdf',
+  '.mp4': 'video/mp4',
 };
 
 const FORMAT_LABELS: Record<string, string> = {
@@ -29,6 +31,7 @@ const FORMAT_LABELS: Record<string, string> = {
   '.woff2': 'WOFF2',
   '.zip': 'ZIP',
   '.pdf': 'PDF',
+  '.mp4': 'MP4',
 };
 
 export type ContentFileDetails = {

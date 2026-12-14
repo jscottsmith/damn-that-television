@@ -7,17 +7,25 @@ import {
   resolveContentFile,
 } from '../../../lib/content/files';
 import { defaultContentRoot } from '../../../lib/content/images';
+import {
+  isVideoFile,
+  videoFileResponse,
+} from '../../../lib/content/video-response';
 
 interface RouteParams {
   params: Promise<{ path: string[] }>;
 }
 
-export async function GET(_request: Request, { params }: RouteParams) {
+export async function GET(request: Request, { params }: RouteParams) {
   const { path: segments } = await params;
   const filePath = resolveContentFile(defaultContentRoot(), segments);
 
   if (!filePath || !existsSync(filePath)) {
     return new Response(null, { status: 404 });
+  }
+
+  if (isVideoFile(filePath)) {
+    return videoFileResponse(filePath, request);
   }
 
   const body = await readFile(filePath);

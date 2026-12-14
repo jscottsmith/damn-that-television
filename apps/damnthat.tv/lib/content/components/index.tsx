@@ -8,6 +8,7 @@ import { FileDownload } from './file-download';
 import { Gallery } from './gallery';
 import { MarkdownPre } from './markdown-code';
 import { Media } from './media';
+import { Video } from './video';
 import { proseBlocks } from './prose-blocks';
 import { Swimlane } from './swimlane';
 
@@ -51,6 +52,16 @@ export function createContentMdxComponents(input: {
         {...props}
         src={resolve(props.src)}
         contentRoot={input.contentRoot}
+      />
+    ),
+    Video: (props: { src: string; label: string }) => (
+      <Video
+        {...props}
+        src={resolveContentFileSrc(
+          input.contentRoot,
+          input.directory,
+          props.src,
+        )}
       />
     ),
     CodeBlock,
