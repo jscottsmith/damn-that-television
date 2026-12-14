@@ -22,6 +22,18 @@ type ImageProps = {
   height?: number | string;
 };
 
+function publicOrRemoteSrc(src: string): string {
+  if (
+    src.startsWith('/') ||
+    /^(https?:)?\/\//.test(src) ||
+    src.startsWith('data:')
+  ) {
+    return src;
+  }
+
+  throw new Error(`Video src must be a public or remote URL: ${src}`);
+}
+
 export function createContentMdxComponents(input: {
   contentRoot: string;
   directory: string;
@@ -57,7 +69,13 @@ export function createContentMdxComponents(input: {
         contentRoot={input.contentRoot}
       />
     ),
-    Video: ({ src, poster, ...props }: InlinePlayerProps) => {
+    // Clips are static files. React's experimental media `src` also allows
+    // Blob, MediaSource, and MediaStream, which a public URL cannot take.
+    Video: ({
+      src,
+      poster,
+      ...props
+    }: Omit<InlinePlayerProps, 'src'> & { src?: string }) => {
       if (!src) {
         return null;
       }
@@ -65,7 +83,7 @@ export function createContentMdxComponents(input: {
       return (
         <InlinePlayer
           {...props}
-          src={resolveContentFileSrc(input.contentRoot, input.directory, src)}
+          src={publicOrRemoteSrc(src)}
           poster={poster ? resolve(poster) : undefined}
         />
       );
