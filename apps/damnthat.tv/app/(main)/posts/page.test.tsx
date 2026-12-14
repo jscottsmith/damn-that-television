@@ -62,6 +62,10 @@ describe('given /posts', () => {
     expect(
       screen.queryByRole('list', { name: 'Tags' }),
     ).not.toBeInTheDocument();
+    expect(screen.getByText('Designer at Fixture Studio')).toHaveAttribute(
+      'data-company',
+      'Fixture Studio',
+    );
 
     const hrefs = screen
       .getAllByRole('link')

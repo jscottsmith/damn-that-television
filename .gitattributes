@@ -1,0 +1,6 @@
+apps/damnthat.tv/content/**/*.mp4 filter=lfs diff=lfs merge=lfs -text
+apps/damnthat.tv/content/**/*.mov filter=lfs diff=lfs merge=lfs -text
+apps/damnthat.tv/content/**/*.webm filter=lfs diff=lfs merge=lfs -text
+apps/damnthat.tv/public/static/posts/**/*.mp4 filter=lfs diff=lfs merge=lfs -text
+apps/damnthat.tv/public/static/posts/**/*.mov filter=lfs diff=lfs merge=lfs -text
+apps/damnthat.tv/public/static/posts/**/*.webm filter=lfs diff=lfs merge=lfs -text

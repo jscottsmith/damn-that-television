@@ -10,6 +10,7 @@ import {
 import { renderContentMdx } from '../../../../lib/content/render';
 import type { ContentPost } from '../../../../lib/content/types';
 import { postsListingHref, type PostSort } from '../posts-query';
+import Credit from './credit';
 import { PostedIn } from './posted-in';
 
 function imageSize(src: string) {
@@ -83,6 +84,11 @@ export async function PostCard({
                   {description}
                 </Prose>
               ) : null}
+              <Credit
+                role={post.role}
+                company={post.company}
+                className="text-muted-foreground mt-3 text-sm"
+              />
               {postedIn ? (
                 <PostedIn
                   className="mt-3"

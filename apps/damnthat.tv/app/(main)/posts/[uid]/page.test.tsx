@@ -37,6 +37,9 @@ function post(overrides: Partial<ContentPost> = {}): ContentPost {
     updatedOn: '',
     draft: false,
     kind: 'article',
+    company: '',
+    companyHref: '',
+    role: '',
     tags: [],
     hero: '',
     heroAlt: '',
@@ -155,6 +158,72 @@ describe('given /posts/[uid]', () => {
       'outline',
     );
     expect(within(tags).queryByText('sketch')).not.toBeInTheDocument();
+  });
+
+  test('then company and role render as a credit line', async () => {
+    await renderServer(
+      await PostArticle({
+        post: post({
+          company: 'HAUS',
+          role: 'Frontend Developer',
+          description: 'A campaign site.',
+        }),
+      }),
+    );
+
+    const credit = screen.getByText('Frontend Developer at HAUS');
+    const description = screen.getByText('A campaign site.');
+    expect(credit).toHaveAttribute('data-company', 'HAUS');
+    expect(credit).toHaveAttribute('data-role', 'Frontend Developer');
+    expect(description.compareDocumentPosition(credit)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+  });
+
+  test('then a company href links the company name', async () => {
+    await renderServer(
+      await PostArticle({
+        post: post({
+          company: 'HAUS',
+          companyHref: '/resume#haus',
+          role: 'Frontend Developer',
+          description: '',
+          body: 'Post body',
+        }),
+      }),
+    );
+
+    expect(screen.getByRole('link', { name: 'HAUS' })).toHaveAttribute(
+      'href',
+      '/resume#haus',
+    );
+  });
+
+  test('then the header shows the published date', async () => {
+    await renderServer(
+      await PostArticle({
+        post: post({
+          publishedOn: '2016-04-01',
+          description: '',
+          body: 'Post body',
+        }),
+      }),
+    );
+
+    expect(screen.getByText('April 1, 2016')).toHaveAttribute(
+      'datetime',
+      '2016-04-01',
+    );
+  });
+
+  test('then a post without company or role omits the credit', async () => {
+    await renderServer(
+      await PostArticle({
+        post: post({ description: '', body: 'Post body' }),
+      }),
+    );
+
+    expect(document.querySelector('[data-company], [data-role]')).toBeNull();
   });
 
   test('then an empty description is omitted', async () => {

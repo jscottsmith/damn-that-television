@@ -25,6 +25,9 @@ type PostFrontmatter = {
   updatedOn?: string;
   draft?: boolean;
   kind?: unknown;
+  company?: unknown;
+  companyHref?: unknown;
+  role?: unknown;
   tags?: string[];
   image?: string;
   imageAlt?: string;
@@ -100,6 +103,9 @@ function readPost(filePath: string, root: string): ContentPost {
     updatedOn: frontmatter.updatedOn ?? '',
     draft: frontmatter.draft === true,
     kind: readKind(frontmatter.kind, uid),
+    company: asString(frontmatter.company) ?? '',
+    companyHref: asString(frontmatter.companyHref) ?? '',
+    role: asString(frontmatter.role) ?? '',
     tags: frontmatter.tags ?? [],
     hero: resolveContentImageSrc(root, directory, image),
     heroAlt: frontmatter.imageAlt ?? '',

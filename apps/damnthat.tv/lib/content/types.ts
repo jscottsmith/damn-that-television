@@ -6,6 +6,9 @@ export type ContentPost = {
   updatedOn: string;
   draft: boolean;
   kind: string;
+  company: string;
+  companyHref: string;
+  role: string;
   tags: string[];
   hero: string;
   heroAlt: string;
