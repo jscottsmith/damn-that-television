@@ -85,10 +85,10 @@ function Swimlane({ children, className }: SwimlaneProps) {
         </div>
       </div>
 
-      <nav className="pointer-events-none absolute inset-2 flex items-end justify-end gap-2">
+      <nav className="mt-4 flex justify-end gap-2">
         <Button
           type="button"
-          variant="floating"
+          variant="secondary"
           presentation="icon"
           size="sm"
           onClick={scrollPrev}
@@ -99,7 +99,7 @@ function Swimlane({ children, className }: SwimlaneProps) {
         </Button>
         <Button
           type="button"
-          variant="floating"
+          variant="secondary"
           presentation="icon"
           size="sm"
           onClick={scrollNext}

@@ -70,13 +70,11 @@ export default function CarouselPage() {
       </AppHeader>
       <AppContent>
         <DemoSection title="Carousel">
-          <div className="pb-6">
-            <Carousel>
-              {slides.slice(0, 4).map((slide) => (
-                <Gradient key={slide.id} {...slide} />
-              ))}
-            </Carousel>
-          </div>
+          <Carousel>
+            {slides.slice(0, 4).map((slide) => (
+              <Gradient key={slide.id} {...slide} />
+            ))}
+          </Carousel>
         </DemoSection>
         <DemoSection title="Swimlane" className="overflow-x-clip">
           <Swimlane>
