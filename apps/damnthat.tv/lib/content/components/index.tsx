@@ -1,6 +1,7 @@
 import path from 'node:path';
 import dynamic from 'next/dynamic';
 import { ContentImage } from '@/components/content-image';
+import { SectionSpacing } from '@/components/section-spacing';
 import {
   Figure,
   FigureCaption,
@@ -23,6 +24,7 @@ import { MarkdownPre } from './markdown-code';
 import { Media } from './media';
 import { plainCaptionChildren, proseBlocks } from './prose-blocks';
 import { Swimlane } from './swimlane';
+import { Feature, FeatureDescription } from './feature';
 
 const CandybarCanvas = dynamic(() =>
   import('./candybar-canvas').then((mod) => mod.CandybarCanvas),
@@ -116,13 +118,18 @@ export function createContentMdxComponents(input: {
       }
 
       return (
-        <InlinePlayer
-          {...props}
-          src={publicOrRemoteSrc(src)}
-          poster={poster ? resolve(poster) : undefined}
-        />
+        <SectionSpacing asChild marginY={false} marginT>
+          <InlinePlayer
+            {...props}
+            src={publicOrRemoteSrc(src)}
+            poster={poster ? resolve(poster) : undefined}
+            className={cn('mb-4', props.className)}
+          />
+        </SectionSpacing>
       );
     },
+    Feature,
+    FeatureDescription,
     Figure,
     figure: Figure,
     FigureMedia,
