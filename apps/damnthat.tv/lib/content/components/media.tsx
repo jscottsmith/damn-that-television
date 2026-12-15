@@ -31,7 +31,7 @@ export async function Media({
         {width && height ? (
           <ContentImage
             src={src}
-            alt={alt}
+            alt={alt ?? ''}
             width={width}
             height={height}
             contentRoot={contentRoot}
