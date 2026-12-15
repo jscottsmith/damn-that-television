@@ -18,8 +18,9 @@ import { readImageSize, resolveContentImageSrc } from '../images';
 import { loadSketch } from '../sketch';
 import { CodeBlock } from './code-block';
 import { Embed } from './embed';
+import { Carousel } from './carousel';
 import { FileDownload } from './file-download';
-import { Gallery } from './gallery';
+import { Grid } from './grid';
 import { MarkdownPre } from './markdown-code';
 import { Media } from './media';
 import { plainCaptionChildren, proseBlocks } from './prose-blocks';
@@ -66,7 +67,8 @@ export function createContentMdxComponents(input: {
 
   return {
     ...(input.prose === false ? {} : proseBlocks),
-    Gallery,
+    Grid,
+    Carousel,
     Swimlane,
     CandybarCanvas: async function ContentSketch() {
       const uid = path.basename(input.directory);

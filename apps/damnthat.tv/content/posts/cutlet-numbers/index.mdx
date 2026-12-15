@@ -16,7 +16,7 @@ metaImage: './gallery/cutlet-intro.jpg'
 
 Cutlet rethinks how signage numerals meet the wall. This system of numbers integrates each numeral with a uniform wall bracket, making the attachment part of the design rather than an afterthought. The glyphs draw on geometric and stenciled typeforms and take cues from the typeface Monolith, while a playful style, bold simplicity, and a colorful palette reference Memphis Design. The result is a display that is boldly and uniquely anchored.
 
-<Gallery variant="grid" className="mx-auto w-full md:w-1/2">
+<Grid className="mx-auto w-full md:w-1/2">
   <Media
     src="./gallery/cutlet-intro.jpg"
     alt="Mint wall bracket beside a purple numeral 2, with the slit the mount slides into"
@@ -25,7 +25,7 @@ Cutlet rethinks how signage numerals meet the wall. This system of numbers integ
     height={450}
     description=""
   />
-</Gallery>
+</Grid>
 
 ## Design
 
@@ -33,7 +33,7 @@ Taking inspiration from the [Monolith typeface](/posts/monolith-black) and vario
 
 The numbers are composed of a flat plane with a narrow slit which allows the uniform mounts to slide into. Designed with rational, geometric forms the numbers are sliced at 30° mirroring the angle of the bracket. The cuts are positioned so that they imply or emphasize counters and strokes in an otherwise solid plane. The brackets then provides the ability to attach to a surface while projecting each numeral away from the wall.
 
-<Gallery variant="grid">
+<Grid>
   <Media
     src="./gallery/cutlet-illustration.jpg"
     alt="Cutlet numerals as solid glyphs above outlined forms showing each bracket"
@@ -42,12 +42,9 @@ The numbers are composed of a flat plane with a narrow slit which allows the uni
     height={450}
     description=""
   />
-</Gallery>
+</Grid>
 
-<Gallery
-  variant="carousel"
-  caption="The full Cutlet set, from the front and from either side."
->
+<Carousel>
   <Media
     src="./gallery/render-full-1.jpg"
     alt="Front view of the Cutlet numerals 0 through 9"
@@ -72,13 +69,11 @@ The numbers are composed of a flat plane with a narrow slit which allows the uni
     height={680}
     description=""
   />
-</Gallery>
+</Carousel>
 
-<Gallery
-  variant="grid"
-  className="md:grid-cols-2"
-  caption="Detail renders of 123 and 1487."
->
+The full Cutlet set, from the front and from either side.
+
+<Grid className="md:grid-cols-2">
   <Media
     src="./gallery/render-123.jpg"
     alt="Perspective render of Cutlet numerals 1, 2, and 3"
@@ -95,28 +90,26 @@ The numbers are composed of a flat plane with a narrow slit which allows the uni
     height={450}
     description=""
   />
-</Gallery>
+</Grid>
+
+Detail renders of 123 and 1487.
 
 ## Prototype
 
 The numbers and brackets pieces were CNC'd from acrylic. Brackets were then assembled and attached to the numerals. Each was then mounted to sheet metal.
 
-<Gallery variant="grid" caption="Prototype numerals mounted on a panel.">
+<Grid>
   <Media
     src="./gallery/cutlet-numbers-photo-full.jpg"
     alt="Prototype Cutlet numerals mounted on a panel against a brick wall"
     title=""
     width={1280}
     height={940}
-    description=""
+    description="Prototype numerals mounted on a panel."
   />
-</Gallery>
+</Grid>
 
-<Gallery
-  variant="grid"
-  className="grid-cols-2"
-  caption="Detail photos of the prototype brackets."
->
+<Grid className="grid-cols-2">
   <Media
     src="./gallery/cutlet-numbers-photo-detail-1.jpg"
     alt="Close view of prototype numerals 4 and 5 with blue mounting brackets"
@@ -133,4 +126,6 @@ The numbers and brackets pieces were CNC'd from acrylic. Brackets were then asse
     height={502}
     description=""
   />
-</Gallery>
+</Grid>
+
+Detail photos of the prototype brackets.
