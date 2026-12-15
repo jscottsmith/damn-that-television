@@ -96,7 +96,7 @@ function Carousel({
               role="group"
               aria-roledescription="slide"
             >
-              <div className={frameClass}>{slide}</div>
+              {slide}
             </div>
           ))}
         </div>
