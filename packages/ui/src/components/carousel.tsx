@@ -39,6 +39,8 @@ function Carousel({
   const [emblaRef, emblaApi] = useEmblaCarousel({ loop });
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [scrollSnaps, setScrollSnaps] = useState<number[]>([]);
+  const [canScrollPrev, setCanScrollPrev] = useState(false);
+  const [canScrollNext, setCanScrollNext] = useState(false);
 
   const scrollPrev = useCallback(() => {
     emblaApi?.scrollPrev();
@@ -61,6 +63,8 @@ function Carousel({
 
   const onSelect = useCallback((api: EmblaCarouselType) => {
     setSelectedIndex(api.selectedScrollSnap());
+    setCanScrollPrev(api.canScrollPrev());
+    setCanScrollNext(api.canScrollNext());
   }, []);
 
   useEffect(() => {
@@ -83,7 +87,7 @@ function Carousel({
 
   return (
     <div
-      className={cn('relative w-full', className)}
+      className={cn('w-full', className)}
       role="region"
       aria-roledescription="carousel"
     >
@@ -102,43 +106,46 @@ function Carousel({
         </div>
       </div>
 
-      {showArrows ? (
-        <nav className="pointer-events-none absolute inset-2 flex items-end justify-end gap-2">
-          <Button
-            type="button"
-            variant="floating"
-            presentation="icon"
-            size="sm"
-            onClick={scrollPrev}
-            aria-label="Previous slide"
-          >
-            <ArrowLeftIcon />
-          </Button>
-          <Button
-            type="button"
-            variant="floating"
-            presentation="icon"
-            size="sm"
-            onClick={scrollNext}
-            aria-label="Next slide"
-          >
-            <ArrowRightIcon />
-          </Button>
-        </nav>
-      ) : null}
-
-      {showDots && scrollSnaps.length > 0 ? (
-        <div className="absolute right-0 -bottom-4 left-0 mt-4">
-          <DotNav>
-            {scrollSnaps.map((_, index) => (
-              <Dot
-                key={index}
-                selected={index === selectedIndex}
-                aria-label={`Go to slide ${index + 1}`}
-                onClick={() => scrollTo(index)}
-              />
-            ))}
-          </DotNav>
+      {showArrows || (showDots && scrollSnaps.length > 0) ? (
+        <div className="mt-4 flex items-center">
+          {showDots && scrollSnaps.length > 0 ? (
+            <DotNav className="flex-1">
+              {scrollSnaps.map((_, index) => (
+                <Dot
+                  key={index}
+                  selected={index === selectedIndex}
+                  aria-label={`Go to slide ${index + 1}`}
+                  onClick={() => scrollTo(index)}
+                />
+              ))}
+            </DotNav>
+          ) : null}
+          {showArrows ? (
+            <nav className="ml-auto flex gap-2">
+              <Button
+                type="button"
+                variant="secondary"
+                presentation="icon"
+                size="sm"
+                onClick={scrollPrev}
+                disabled={!canScrollPrev}
+                aria-label="Previous slide"
+              >
+                <ArrowLeftIcon />
+              </Button>
+              <Button
+                type="button"
+                variant="secondary"
+                presentation="icon"
+                size="sm"
+                onClick={scrollNext}
+                disabled={!canScrollNext}
+                aria-label="Next slide"
+              >
+                <ArrowRightIcon />
+              </Button>
+            </nav>
+          ) : null}
         </div>
       ) : null}
     </div>
