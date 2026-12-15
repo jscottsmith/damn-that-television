@@ -29,6 +29,10 @@ describe('given a feature layout', () => {
     directory,
   });
 
+  if (!h2 || !p) {
+    throw new Error('prose blocks are required');
+  }
+
   test('then a clip stays beside captioned images', async () => {
     await renderServer(
       createElement(
