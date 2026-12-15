@@ -2,9 +2,16 @@ import path from 'node:path';
 import dynamic from 'next/dynamic';
 import { ContentImage } from '@/components/content-image';
 import {
+  Figure,
+  FigureCaption,
+  type FigureCaptionProps,
+  FigureMedia,
+} from '@workspace/ui/components/figure';
+import {
   InlinePlayer,
   type InlinePlayerProps,
 } from '@workspace/ui/components/inline-player';
+import { cn } from '@workspace/ui/lib/utils';
 import { resolveContentFileSrc } from '../files';
 import { readImageSize, resolveContentImageSrc } from '../images';
 import { loadSketch } from '../sketch';
@@ -14,7 +21,7 @@ import { FileDownload } from './file-download';
 import { Gallery } from './gallery';
 import { MarkdownPre } from './markdown-code';
 import { Media } from './media';
-import { proseBlocks } from './prose-blocks';
+import { plainCaptionChildren, proseBlocks } from './prose-blocks';
 import { Swimlane } from './swimlane';
 
 const CandybarCanvas = dynamic(() =>
@@ -27,6 +34,12 @@ type ImageProps = {
   width?: number | string;
   height?: number | string;
 };
+
+function ContentFigureCaption({ children, ...props }: FigureCaptionProps) {
+  return (
+    <FigureCaption {...props}>{plainCaptionChildren(children)}</FigureCaption>
+  );
+}
 
 function publicOrRemoteSrc(src: string): string {
   if (
@@ -110,40 +123,49 @@ export function createContentMdxComponents(input: {
         />
       );
     },
+    Figure,
+    figure: Figure,
+    FigureMedia,
+    FigureCaption: ContentFigureCaption,
+    figcaption: ContentFigureCaption,
     CodeBlock,
     Embed,
     pre: MarkdownPre,
-    img: function ContentMarkdownImage({
-      src,
-      alt,
-      width,
-      height,
-    }: ImageProps) {
-      if (!src) {
-        return null;
-      }
-
-      const resolvedSrc = resolve(src);
-      const size = resolvedSrc.startsWith('/content-images/')
-        ? readImageSize(path.resolve(input.directory, src))
-        : null;
-      const resolvedWidth = Number(width) || size?.width;
-      const resolvedHeight = Number(height) || size?.height;
-
-      if (!resolvedWidth || !resolvedHeight) {
-        return null;
-      }
-
-      return (
-        <ContentImage
-          src={resolvedSrc}
-          alt={alt ?? ''}
-          width={resolvedWidth}
-          height={resolvedHeight}
-          contentRoot={input.contentRoot}
-          className="h-auto w-full"
-        />
-      );
-    },
+    img: ContentImageElement,
+    Image: ContentImageElement,
   };
+
+  function ContentImageElement({
+    src,
+    alt,
+    width,
+    height,
+    className,
+  }: ImageProps & { className?: string }) {
+    if (!src) {
+      return null;
+    }
+
+    const resolvedSrc = resolve(src);
+    const size = resolvedSrc.startsWith('/content-images/')
+      ? readImageSize(path.resolve(input.directory, src))
+      : null;
+    const resolvedWidth = Number(width) || size?.width;
+    const resolvedHeight = Number(height) || size?.height;
+
+    if (!resolvedWidth || !resolvedHeight) {
+      return null;
+    }
+
+    return (
+      <ContentImage
+        src={resolvedSrc}
+        alt={alt ?? ''}
+        width={resolvedWidth}
+        height={resolvedHeight}
+        contentRoot={input.contentRoot}
+        className={cn('h-auto w-full', className)}
+      />
+    );
+  }
 }

@@ -177,9 +177,27 @@ describe('given a fixture MDX body', () => {
       );
 
       const image = screen.getByRole('img', { name: 'Cover' });
+      expect(image.closest('[data-slot="figure-media"]')).not.toBeNull();
       expect(image.getAttribute('style') ?? '').toContain('data:image/svg+xml');
       expect(decodeURIComponent(image.getAttribute('src') ?? '')).toContain(
         '/content-images/cover.jpg',
+      );
+
+      await renderServer(
+        await Media({
+          src: '/content-images/cover.jpg',
+          alt: 'Cover',
+          title: 'Archaic Horizon v1',
+          description: 'Web design for the netlabel',
+          width: 320,
+          height: 160,
+          contentRoot: root,
+        }),
+      );
+
+      const caption = screen.getByText('Web design for the netlabel');
+      expect(caption.closest('[data-slot="figure-caption"]')).toHaveClass(
+        'px-[var(--radius)]',
       );
     } finally {
       rmSync(root, { recursive: true, force: true });

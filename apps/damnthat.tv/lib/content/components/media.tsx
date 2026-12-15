@@ -1,5 +1,9 @@
-import MediaAsset from '@/components/media-asset';
-import { contentImageBlurDataURL } from '../image-blur';
+import { ContentImage } from '@/components/content-image';
+import {
+  Figure,
+  FigureCaption,
+  FigureMedia,
+} from '@workspace/ui/components/figure';
 
 export async function Media({
   src,
@@ -18,18 +22,33 @@ export async function Media({
   height?: number;
   contentRoot?: string;
 }) {
-  const blurDataURL = await contentImageBlurDataURL(src, contentRoot);
+  const hasTitle = Boolean(title);
+  const hasDescription = Boolean(description);
 
   return (
-    <MediaAsset
-      image={{ src, alt, width, height, blurDataURL }}
-      title={title}
-      description={
-        description ? (
-          <span dangerouslySetInnerHTML={{ __html: description }} />
-        ) : null
-      }
-      showOverlay={false}
-    />
+    <Figure>
+      <FigureMedia>
+        {width && height ? (
+          <ContentImage
+            src={src}
+            alt={alt}
+            width={width}
+            height={height}
+            contentRoot={contentRoot}
+            className="h-auto w-full object-cover"
+          />
+        ) : null}
+      </FigureMedia>
+      {hasTitle || hasDescription ? (
+        <FigureCaption className="[&_a]:underline">
+          {hasTitle ? (
+            <span className="text-foreground block">{title}</span>
+          ) : null}
+          {hasDescription ? (
+            <span dangerouslySetInnerHTML={{ __html: description ?? '' }} />
+          ) : null}
+        </FigureCaption>
+      ) : null}
+    </Figure>
   );
 }
