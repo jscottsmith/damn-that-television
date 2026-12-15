@@ -19,11 +19,6 @@ type SwimlaneProps = {
   className?: string;
 };
 
-// overflow and border-radius do not clip these slides. clip-path matches
-// rounded-lg / md:rounded-xl from the app media frame.
-const frameClass =
-  'overflow-hidden rounded-lg [clip-path:inset(0_round_var(--radius))] md:rounded-xl md:[clip-path:inset(0_round_calc(var(--radius)*1.4))]';
-
 function Swimlane({ children, className }: SwimlaneProps) {
   const slides = Children.toArray(children);
   const [emblaRef, emblaApi] = useEmblaCarousel({
@@ -84,7 +79,7 @@ function Swimlane({ children, className }: SwimlaneProps) {
               role="group"
               aria-roledescription="slide"
             >
-              <div className={frameClass}>{slide}</div>
+              {slide}
             </div>
           ))}
         </div>
