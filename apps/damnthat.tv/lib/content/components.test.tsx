@@ -124,18 +124,20 @@ describe('given a fixture MDX body', () => {
     const body = readFileSync(path.join(fixtureDirectory, 'body.mdx'), 'utf8');
     await renderServer(renderCompiledMdx(compiledMdx(body)));
 
-    const gallery = screen
-      .getByText('Gallery caption')
-      .closest('[data-content-block="gallery"]');
+    const grid = document.querySelector('[data-content-block="grid"]');
 
-    expect(gallery).toHaveClass(
+    expect(grid).toHaveClass(
       'grid',
       'grid-cols-1',
       'gap-x-3',
       'gap-y-4',
       'md:grid-cols-2',
     );
-    expect(gallery?.querySelector('footer')).toHaveClass('col-span-full');
+    expect(
+      screen
+        .getByText('Gallery caption')
+        .closest('[data-slot="figure-caption"]'),
+    ).toBeTruthy();
     expect(screen.getByText('Swimlane caption')).toBeInTheDocument();
     expect(
       screen
