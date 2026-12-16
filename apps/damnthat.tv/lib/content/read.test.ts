@@ -165,6 +165,20 @@ describe('given repository posts', () => {
       'catch these hands',
     ]);
     expect(hands?.body).toContain('<CandybarCanvas />');
+
+    const confetti = getPost('confetti-cannon');
+    expect(confetti?.kind).toBe('codepen');
+    expect(confetti?.publishedOn).toBe('2016-06-24T06:49:40.000Z');
+    expect(confetti?.updatedOn).toBe('2016-07-08T05:14:44.000Z');
+    expect(confetti?.description).toContain('Click, drag & release');
+    expect(confetti?.tags).toEqual([
+      'gsap',
+      'physics2d',
+      'tweenlite',
+      'canvas',
+      'confetti',
+    ]);
+    expect(confetti?.body).toContain('<CandybarCanvas />');
   });
 });
 

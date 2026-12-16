@@ -11,6 +11,7 @@ import { useIntersectionObserver } from 'usehooks-ts';
 import { mergeRef } from 'helpers/merge-ref';
 import { createSketch as createAsteroids } from '../../../content/posts/asteroids/sketch';
 import { createSketch as createBitfire } from '../../../content/posts/bitfire/sketch';
+import { createSketch as createConfetti } from '../../../content/posts/confetti-cannon/sketch';
 import { createSketch as createHands } from '../../../content/posts/catch-these-hands/sketch';
 import { createSketch as createNeonOrbs } from '../../../content/posts/neon-orbs/sketch';
 import { createSketch as createTubeDudes } from '../../../content/posts/tube-dudes/sketch';
@@ -22,6 +23,7 @@ const sketches: Record<string, CreateSketch> = {
   asteroids: createAsteroids,
   bitfire: createBitfire,
   'catch-these-hands': createHands,
+  'confetti-cannon': createConfetti,
   'neon-orbs': createNeonOrbs,
   'tube-dudes': createTubeDudes,
   waves: createWaves,
@@ -31,6 +33,7 @@ const stageBackground: Record<string, string> = {
   asteroids: '#183070',
   bitfire: '#222',
   'catch-these-hands': '#EDF8FF',
+  'confetti-cannon': 'linear-gradient(#9FF781, #F3F781)',
   'neon-orbs': '#19141b',
   waves: '#252f3d',
 };
@@ -134,7 +137,7 @@ function CandybarStage({
       data-content-block="codepen"
       data-fullscreen={isFullscreen ? true : undefined}
       className={stageClass}
-      style={{ backgroundColor: background }}
+      style={{ background }}
     >
       <div ref={containerRef} className="absolute inset-0 cursor-none">
         <canvas ref={mergeRef(canvasRef, ref)} />
