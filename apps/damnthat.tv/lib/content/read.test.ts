@@ -113,6 +113,15 @@ describe('given repository posts', () => {
       'react',
     ]);
     expect(neonOrbs?.body).toContain('<CandybarCanvas />');
+
+    const bitfire = getPost('bitfire');
+    expect(bitfire?.kind).toBe('codepen');
+    expect(bitfire?.title).toBe('Bitfire 🔥');
+    expect(bitfire?.publishedOn).toBe('2018-12-31T19:12:45.000Z');
+    expect(bitfire?.updatedOn).toBe('2019-01-02T03:35:10.000Z');
+    expect(bitfire?.description).toBe('mouse/touch to control the fire');
+    expect(bitfire?.tags).toEqual(['fire', 'pixel', 'doom', 'canvas']);
+    expect(bitfire?.body).toContain('<CandybarCanvas />');
   });
 });
 
