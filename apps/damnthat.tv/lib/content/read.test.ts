@@ -150,6 +150,21 @@ describe('given repository posts', () => {
       'fluid',
     ]);
     expect(waves?.body).toContain('<CandybarCanvas />');
+
+    const hands = getPost('catch-these-hands');
+    expect(hands?.kind).toBe('codepen');
+    expect(hands?.title).toBe('🙌🏻 Catch these hands');
+    expect(hands?.publishedOn).toBe('2018-07-28T19:13:38.000Z');
+    expect(hands?.updatedOn).toBe('2025-10-10T05:48:18.571Z');
+    expect(hands?.description).toBe('👋🏻 Mouseover to interact.');
+    expect(hands?.tags).toEqual([
+      'hello-world',
+      'canvas',
+      'verlet',
+      'wave',
+      'catch these hands',
+    ]);
+    expect(hands?.body).toContain('<CandybarCanvas />');
   });
 });
 
