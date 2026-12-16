@@ -136,6 +136,20 @@ describe('given repository posts', () => {
       'aabb',
     ]);
     expect(asteroids?.body).toContain('<CandybarCanvas />');
+
+    const waves = getPost('waves');
+    expect(waves?.kind).toBe('codepen');
+    expect(waves?.publishedOn).toBe('2018-05-18T07:31:30.000Z');
+    expect(waves?.updatedOn).toBe('2025-10-10T05:46:27.604Z');
+    expect(waves?.description).toBe('spring waves');
+    expect(waves?.tags).toEqual([
+      'canvas',
+      'springs',
+      'waves',
+      'liquid',
+      'fluid',
+    ]);
+    expect(waves?.body).toContain('<CandybarCanvas />');
   });
 });
 

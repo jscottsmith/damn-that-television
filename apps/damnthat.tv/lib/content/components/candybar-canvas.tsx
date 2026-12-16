@@ -13,6 +13,7 @@ import { createSketch as createAsteroids } from '../../../content/posts/asteroid
 import { createSketch as createBitfire } from '../../../content/posts/bitfire/sketch';
 import { createSketch as createNeonOrbs } from '../../../content/posts/neon-orbs/sketch';
 import { createSketch as createTubeDudes } from '../../../content/posts/tube-dudes/sketch';
+import { createSketch as createWaves } from '../../../content/posts/waves/sketch';
 
 type CreateSketch = () => object[];
 
@@ -21,12 +22,14 @@ const sketches: Record<string, CreateSketch> = {
   bitfire: createBitfire,
   'neon-orbs': createNeonOrbs,
   'tube-dudes': createTubeDudes,
+  waves: createWaves,
 };
 
 const stageBackground: Record<string, string> = {
   asteroids: '#183070',
   bitfire: '#222',
   'neon-orbs': '#19141b',
+  waves: '#252f3d',
 };
 
 const stageClass =
