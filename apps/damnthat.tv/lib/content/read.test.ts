@@ -100,6 +100,19 @@ describe('given repository posts', () => {
       'sky dancers',
     ]);
     expect(tubeDudes?.body).toContain('<CandybarCanvas />');
+
+    const neonOrbs = getPost('neon-orbs');
+    expect(neonOrbs?.kind).toBe('codepen');
+    expect(neonOrbs?.publishedOn).toBe('2019-07-24T03:48:56.000Z');
+    expect(neonOrbs?.updatedOn).toBe('2025-10-10T05:20:51.164Z');
+    expect(neonOrbs?.tags).toEqual([
+      'canvas',
+      'curve',
+      'lerp',
+      'quadratic',
+      'react',
+    ]);
+    expect(neonOrbs?.body).toContain('<CandybarCanvas />');
   });
 });
 

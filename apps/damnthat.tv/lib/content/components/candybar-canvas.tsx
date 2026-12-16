@@ -9,12 +9,18 @@ import { Canvas } from '@gush/candybar';
 import { Button } from '@workspace/ui/components/button';
 import { useIntersectionObserver } from 'usehooks-ts';
 import { mergeRef } from 'helpers/merge-ref';
+import { createSketch as createNeonOrbs } from '../../../content/posts/neon-orbs/sketch';
 import { createSketch as createTubeDudes } from '../../../content/posts/tube-dudes/sketch';
 
 type CreateSketch = () => object[];
 
 const sketches: Record<string, CreateSketch> = {
+  'neon-orbs': createNeonOrbs,
   'tube-dudes': createTubeDudes,
+};
+
+const stageBackground: Record<string, string> = {
+  'neon-orbs': '#19141b',
 };
 
 const stageClass =
@@ -33,10 +39,21 @@ export function CandybarCanvas({ uid }: { uid: string }) {
     );
   }
 
-  return <CandybarStage createSketch={createSketch} />;
+  return (
+    <CandybarStage
+      createSketch={createSketch}
+      background={stageBackground[uid] ?? '#F4F3EE'}
+    />
+  );
 }
 
-function CandybarStage({ createSketch }: { createSketch: CreateSketch }) {
+function CandybarStage({
+  createSketch,
+  background,
+}: {
+  createSketch: CreateSketch;
+  background: string;
+}) {
   const frameRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -105,6 +122,7 @@ function CandybarStage({ createSketch }: { createSketch: CreateSketch }) {
       data-content-block="codepen"
       data-fullscreen={isFullscreen ? true : undefined}
       className={stageClass}
+      style={{ backgroundColor: background }}
     >
       <div ref={containerRef} className="absolute inset-0 cursor-none">
         <canvas ref={mergeRef(canvasRef, ref)} />
