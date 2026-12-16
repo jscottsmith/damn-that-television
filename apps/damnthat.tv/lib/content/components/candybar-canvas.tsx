@@ -13,6 +13,7 @@ import { createSketch as createAsteroids } from '../../../content/posts/asteroid
 import { createSketch as createBitfire } from '../../../content/posts/bitfire/sketch';
 import { createSketch as createConfetti } from '../../../content/posts/confetti-cannon/sketch';
 import { createSketch as createCreep } from '../../../content/posts/creep/sketch';
+import { createSketch as createGoodBurger } from '../../../content/posts/good-burger/sketch';
 import { createSketch as createHands } from '../../../content/posts/catch-these-hands/sketch';
 import { createSketch as createNeonOrbs } from '../../../content/posts/neon-orbs/sketch';
 import { createSketch as createTubeDudes } from '../../../content/posts/tube-dudes/sketch';
@@ -26,6 +27,7 @@ const sketches: Record<string, CreateSketch> = {
   'catch-these-hands': createHands,
   'confetti-cannon': createConfetti,
   creep: createCreep,
+  'good-burger': createGoodBurger,
   'neon-orbs': createNeonOrbs,
   'tube-dudes': createTubeDudes,
   waves: createWaves,
@@ -37,6 +39,7 @@ const stageBackground: Record<string, string> = {
   'catch-these-hands': '#EDF8FF',
   'confetti-cannon': 'linear-gradient(#9FF781, #F3F781)',
   creep: '#f5b8b5',
+  'good-burger': '#d4eef7',
   'neon-orbs': '#19141b',
   waves: '#252f3d',
 };

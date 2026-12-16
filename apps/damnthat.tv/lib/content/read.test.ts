@@ -194,6 +194,19 @@ describe('given repository posts', () => {
       'creep',
     ]);
     expect(creep?.body).toContain('<CandybarCanvas />');
+
+    const burger = getPost('good-burger');
+    expect(burger?.kind).toBe('codepen');
+    expect(burger?.publishedOn).toBe('2018-03-21T16:17:13.000Z');
+    expect(burger?.updatedOn).toBe('2018-03-26T05:14:57.000Z');
+    expect(burger?.description).toContain('Click, drag, release');
+    expect(burger?.tags).toEqual([
+      'codepenchallenge',
+      'good burger',
+      'canvas',
+      'sliders',
+    ]);
+    expect(burger?.body).toContain('<CandybarCanvas />');
   });
 });
 
