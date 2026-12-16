@@ -22,6 +22,7 @@ type PostFrontmatter = {
   title?: string;
   description?: string;
   publishedOn?: string;
+  updatedOn?: string;
   draft?: boolean;
   kind?: unknown;
   tags?: string[];
@@ -96,6 +97,7 @@ function readPost(filePath: string, root: string): ContentPost {
     title: frontmatter.title ?? '',
     description: frontmatter.description ?? '',
     publishedOn: frontmatter.publishedOn ?? '',
+    updatedOn: frontmatter.updatedOn ?? '',
     draft: frontmatter.draft === true,
     kind: readKind(frontmatter.kind, uid),
     tags: frontmatter.tags ?? [],
