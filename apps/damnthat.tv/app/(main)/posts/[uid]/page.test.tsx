@@ -32,6 +32,7 @@ function post(overrides: Partial<ContentPost> = {}): ContentPost {
     title: 'Post title',
     description: 'Post description',
     publishedOn: '2024-01-01T00:00:00Z',
+    updatedOn: '',
     draft: false,
     kind: 'article',
     tags: [],

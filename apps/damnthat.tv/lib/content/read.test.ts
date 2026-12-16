@@ -81,10 +81,25 @@ describe('given repository posts', () => {
   test('then each published post has its kind', () => {
     const archaic = getPost('archaic-horizon-net-label');
     const reactPost = getPost('react-16s-stellar-new-portal-api');
+    const tubeDudes = getPost('tube-dudes');
 
     expect(archaic?.kind).toBe('project');
     expect(archaic?.tags).not.toContain('project');
     expect(reactPost?.kind).toBe('article');
+    expect(tubeDudes?.kind).toBe('codepen');
+    expect(tubeDudes?.publishedOn).toBe('2018-06-11T05:18:28.000Z');
+    expect(tubeDudes?.updatedOn).toBe('2025-10-10T05:22:46.088Z');
+    expect(tubeDudes?.description).toBe(
+      'Interactive tubular dudes, aka wacky inflatable flailing arm guys',
+    );
+    expect(tubeDudes?.tags).toEqual([
+      'canvas',
+      'tube dudes',
+      'wacky inflatable',
+      'flailing arms',
+      'sky dancers',
+    ]);
+    expect(tubeDudes?.body).toContain('<CandybarCanvas />');
   });
 });
 

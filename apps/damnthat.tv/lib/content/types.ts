@@ -3,6 +3,7 @@ export type ContentPost = {
   title: string;
   description: string;
   publishedOn: string;
+  updatedOn: string;
   draft: boolean;
   kind: string;
   tags: string[];

@@ -1,0 +1,126 @@
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
+import {
+  ArrowsPointingInIcon,
+  ArrowsPointingOutIcon,
+} from '@heroicons/react/20/solid';
+import { Canvas } from '@gush/candybar';
+import { Button } from '@workspace/ui/components/button';
+import { useIntersectionObserver } from 'usehooks-ts';
+import { mergeRef } from 'helpers/merge-ref';
+import { createSketch as createTubeDudes } from '../../../content/posts/tube-dudes/sketch';
+
+type CreateSketch = () => object[];
+
+const sketches: Record<string, CreateSketch> = {
+  'tube-dudes': createTubeDudes,
+};
+
+const stageClass =
+  'relative aspect-[16/10] w-full overflow-hidden rounded-lg bg-[#F4F3EE] my-8 xl:my-12 data-[fullscreen=true]:my-0 data-[fullscreen=true]:aspect-auto data-[fullscreen=true]:h-dvh data-[fullscreen=true]:rounded-none';
+
+export function CandybarCanvas({ uid }: { uid: string }) {
+  const createSketch = sketches[uid];
+
+  if (!createSketch) {
+    return (
+      <div
+        data-content-block="codepen"
+        data-state="missing"
+        className={stageClass}
+      />
+    );
+  }
+
+  return <CandybarStage createSketch={createSketch} />;
+}
+
+function CandybarStage({ createSketch }: { createSketch: CreateSketch }) {
+  const frameRef = useRef<HTMLDivElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const canvas = useRef<Canvas | null>(null);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const { ref, isIntersecting } = useIntersectionObserver();
+
+  useEffect(() => {
+    const canvasEl = canvasRef.current;
+    const containerEl = containerRef.current;
+    if (!canvasEl || !containerEl) return;
+
+    const instance = new Canvas({
+      dpr: Math.min(window.devicePixelRatio || 1, 2),
+      canvas: canvasEl,
+      container: containerEl,
+      hasPointer: true,
+      pauseInBackground: true,
+      entities: createSketch(),
+    });
+    canvas.current = instance;
+
+    return () => {
+      instance.destroy();
+      canvas.current = null;
+    };
+  }, [createSketch]);
+
+  useEffect(() => {
+    const instance = canvas.current;
+    if (!instance) return;
+
+    if (isIntersecting && instance.paused) instance.start();
+    if (!isIntersecting && !instance.paused) instance.stop();
+  }, [isIntersecting]);
+
+  useEffect(() => {
+    const onChange = () => {
+      setIsFullscreen(document.fullscreenElement === frameRef.current);
+      requestAnimationFrame(() => {
+        canvas.current?.handleResize();
+      });
+    };
+
+    document.addEventListener('fullscreenchange', onChange);
+    return () => document.removeEventListener('fullscreenchange', onChange);
+  }, []);
+
+  function toggleFullscreen() {
+    const frame = frameRef.current;
+    if (!frame) return;
+
+    if (document.fullscreenElement === frame) {
+      void document.exitFullscreen();
+      return;
+    }
+
+    void frame.requestFullscreen().catch(() => {
+      // Fullscreen can be denied without a user gesture or in an embedded browser.
+    });
+  }
+
+  return (
+    <div
+      ref={frameRef}
+      data-content-block="codepen"
+      data-fullscreen={isFullscreen ? true : undefined}
+      className={stageClass}
+    >
+      <div ref={containerRef} className="absolute inset-0 cursor-none">
+        <canvas ref={mergeRef(canvasRef, ref)} />
+      </div>
+      <Button
+        type="button"
+        variant="floating"
+        presentation="icon"
+        size="sm"
+        className="absolute top-3 right-3 z-10"
+        aria-pressed={isFullscreen}
+        aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
+        onClick={toggleFullscreen}
+      >
+        {isFullscreen ? <ArrowsPointingInIcon /> : <ArrowsPointingOutIcon />}
+      </Button>
+    </div>
+  );
+}
