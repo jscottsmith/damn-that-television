@@ -122,6 +122,20 @@ describe('given repository posts', () => {
     expect(bitfire?.description).toBe('mouse/touch to control the fire');
     expect(bitfire?.tags).toEqual(['fire', 'pixel', 'doom', 'canvas']);
     expect(bitfire?.body).toContain('<CandybarCanvas />');
+
+    const asteroids = getPost('asteroids');
+    expect(asteroids?.kind).toBe('codepen');
+    expect(asteroids?.publishedOn).toBe('2016-08-16T20:18:44.000Z');
+    expect(asteroids?.updatedOn).toBe('2025-10-10T05:26:38.959Z');
+    expect(asteroids?.description).toContain('broad phase collision');
+    expect(asteroids?.tags).toEqual([
+      'asteroids',
+      'broad phase',
+      'hit test',
+      'collision',
+      'aabb',
+    ]);
+    expect(asteroids?.body).toContain('<CandybarCanvas />');
   });
 });
 

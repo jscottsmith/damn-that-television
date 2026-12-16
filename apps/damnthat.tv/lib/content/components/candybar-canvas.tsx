@@ -9,6 +9,7 @@ import { Canvas } from '@gush/candybar';
 import { Button } from '@workspace/ui/components/button';
 import { useIntersectionObserver } from 'usehooks-ts';
 import { mergeRef } from 'helpers/merge-ref';
+import { createSketch as createAsteroids } from '../../../content/posts/asteroids/sketch';
 import { createSketch as createBitfire } from '../../../content/posts/bitfire/sketch';
 import { createSketch as createNeonOrbs } from '../../../content/posts/neon-orbs/sketch';
 import { createSketch as createTubeDudes } from '../../../content/posts/tube-dudes/sketch';
@@ -16,12 +17,14 @@ import { createSketch as createTubeDudes } from '../../../content/posts/tube-dud
 type CreateSketch = () => object[];
 
 const sketches: Record<string, CreateSketch> = {
+  asteroids: createAsteroids,
   bitfire: createBitfire,
   'neon-orbs': createNeonOrbs,
   'tube-dudes': createTubeDudes,
 };
 
 const stageBackground: Record<string, string> = {
+  asteroids: '#183070',
   bitfire: '#222',
   'neon-orbs': '#19141b',
 };
