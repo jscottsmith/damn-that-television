@@ -179,6 +179,21 @@ describe('given repository posts', () => {
       'confetti',
     ]);
     expect(confetti?.body).toContain('<CandybarCanvas />');
+
+    const creep = getPost('creep');
+    expect(creep?.kind).toBe('codepen');
+    expect(creep?.title).toBe('Creep 👁👁');
+    expect(creep?.publishedOn).toBe('2018-08-01T04:23:08.000Z');
+    expect(creep?.updatedOn).toBe('2018-08-02T08:23:45.000Z');
+    expect(creep?.description).toBe('Mousedown to leer 😒');
+    expect(creep?.tags).toEqual([
+      'eyes',
+      'following',
+      'canvas',
+      'looking',
+      'creep',
+    ]);
+    expect(creep?.body).toContain('<CandybarCanvas />');
   });
 });
 
