@@ -4,7 +4,12 @@ import { screen } from '@testing-library/react';
 import { getPosts } from '../../../lib/content/read';
 import { renderServer } from '../../../test/render-server';
 import { metadata, PostsIndex } from './page';
-import { kindName, postsForListing, postsListingHref } from './posts-query';
+import {
+  kindName,
+  adjacentPostsByPublishedDate,
+  postsForListing,
+  postsListingHref,
+} from './posts-query';
 
 jest.mock('../../../lib/content/render', () => ({
   renderContentMdx: async (source: string) => source,
@@ -102,5 +107,30 @@ describe('given /posts', () => {
     );
     expect(postsListingHref({ sort: 'newest' })).toBe('/posts');
     expect(postsListingHref()).toBe('/posts');
+  });
+
+  test('then adjacent posts follow published date, newest first', () => {
+    setNodeEnv('production');
+    const posts = getPosts({ root: fixturesRoot });
+    const reversed = [...posts].reverse();
+
+    expect(adjacentPostsByPublishedDate(posts, 'newer-post')).toMatchObject({
+      previous: expect.objectContaining({ uid: 'older-post' }),
+      next: expect.objectContaining({ uid: 'sample-post' }),
+    });
+    expect(adjacentPostsByPublishedDate(reversed, 'sample-post')).toMatchObject(
+      {
+        previous: expect.objectContaining({ uid: 'newer-post' }),
+        next: expect.objectContaining({ uid: 'older-post' }),
+      },
+    );
+    expect(adjacentPostsByPublishedDate(posts, 'older-post')).toMatchObject({
+      previous: expect.objectContaining({ uid: 'sample-post' }),
+      next: expect.objectContaining({ uid: 'newer-post' }),
+    });
+    expect(adjacentPostsByPublishedDate(posts, 'missing-post')).toEqual({
+      previous: null,
+      next: null,
+    });
   });
 });

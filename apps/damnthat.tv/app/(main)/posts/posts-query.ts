@@ -134,6 +134,30 @@ function sortPosts(posts: ContentPost[], sort: PostSort): ContentPost[] {
   return sorted;
 }
 
+export function adjacentPostsByPublishedDate(
+  posts: ContentPost[],
+  uid: string,
+): { previous: ContentPost | null; next: ContentPost | null } {
+  const ordered = [...posts].sort(
+    (a, b) => publishedTime(b.publishedOn) - publishedTime(a.publishedOn),
+  );
+  const index = ordered.findIndex((post) => post.uid === uid);
+
+  if (index === -1 || ordered.length < 2) {
+    return { previous: null, next: null };
+  }
+
+  const previous =
+    ordered[(index - 1 + ordered.length) % ordered.length] ?? null;
+  const next = ordered[(index + 1) % ordered.length] ?? null;
+
+  if (previous?.uid === next?.uid) {
+    return index === 0 ? { previous: null, next } : { previous, next: null };
+  }
+
+  return { previous, next };
+}
+
 export function postsForListing(
   posts: ContentPost[],
   query: { kind?: string | null; sort?: string | null },
