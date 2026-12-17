@@ -20,9 +20,9 @@ export async function AdjacentPostsReveal({
   return (
     <nav
       aria-label="More posts"
-      className="sticky bottom-0 z-0 flex min-h-[50vh] items-center justify-center p-12 md:p-20 xl:p-32"
+      className="sticky bottom-0 z-0 flex items-center justify-center"
     >
-      <Card className="w-full max-w-5xl">
+      <Card className="mt-24 w-full max-w-5xl sm:mt-40">
         <div className="px-4 py-5 md:px-8 md:py-8">
           <Title as="h2" size="md" className="mb-6 text-balance md:mb-8">
             Please sir, may I have some more?
