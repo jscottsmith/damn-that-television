@@ -20,6 +20,7 @@ interface PageProps {
   params: Promise<{ uid: string }>;
 }
 
+export const dynamic = 'force-dynamic';
 export const dynamicParams = false;
 
 export function generateStaticParams() {

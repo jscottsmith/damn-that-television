@@ -17,6 +17,7 @@ import { renderContentMdx } from '../../../lib/content/render';
 import type { ContentPost } from '../../../lib/content/types';
 import { postsForListing } from './posts-query';
 
+export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   title: pageTitle('Projects, Articles & More'),
