@@ -2,6 +2,8 @@ import path from 'node:path';
 import { screen, within } from '@testing-library/react';
 import { getPost, getPosts } from '../../../../lib/content/read';
 import { renderServer } from '../../../../test/render-server';
+import { adjacentPostsByPublishedDate } from '../posts-query';
+import { PostDetailFrame } from './layout';
 import {
   PostArticle,
   buildPostMetadata,
@@ -174,5 +176,99 @@ describe('given /posts/[uid]', () => {
       'href',
       '/posts',
     );
+  });
+
+  test('then adjacent posts are revealed under the article card', async () => {
+    const { previous, next } = adjacentPostsByPublishedDate(
+      getPosts(),
+      'neon-orbs',
+    );
+
+    await renderServer(
+      await PostDetailFrame({
+        uid: 'neon-orbs',
+        children: <p>Article body</p>,
+      }),
+    );
+
+    expect(screen.getByText('Article body')).toBeInTheDocument();
+    const reveal = screen.getByRole('navigation', { name: 'More posts' });
+    expect(reveal).toHaveClass('sticky', 'bottom-0', 'z-0', 'items-center');
+    expect(reveal.querySelectorAll('.bg-card')).toHaveLength(1);
+    expect(reveal.querySelector('ul')).toHaveClass(
+      'flex-col',
+      'md:flex-row',
+      'md:items-start',
+    );
+    expect(reveal.querySelectorAll('.line-clamp-2')).toHaveLength(2);
+    expect(
+      within(reveal).getByRole('heading', {
+        name: 'Please sir, may I have some more?',
+      }),
+    ).toBeInTheDocument();
+    expect(within(reveal).queryByText(/Posted in/)).not.toBeInTheDocument();
+    expect(
+      within(reveal).queryByRole('heading', { name: /prev|next/i }),
+    ).not.toBeInTheDocument();
+
+    const titles = within(reveal)
+      .getAllByRole('heading', { level: 2 })
+      .map((title) => title.textContent)
+      .filter((title) => title !== 'Please sir, may I have some more?');
+    expect(titles).toEqual([previous?.title, next?.title]);
+    expect(
+      within(reveal).getByRole('link', { name: previous?.title }),
+    ).toHaveAttribute('href', `/posts/${previous?.uid}`);
+    expect(
+      within(reveal).getByRole('link', { name: next?.title }),
+    ).toHaveAttribute('href', `/posts/${next?.uid}`);
+  });
+
+  test('then the oldest post wraps around to the newest', async () => {
+    const { previous, next } = adjacentPostsByPublishedDate(
+      getPosts(),
+      'cadmium',
+    );
+
+    await renderServer(
+      await PostDetailFrame({
+        uid: 'cadmium',
+        children: <p>Oldest article</p>,
+      }),
+    );
+
+    expect(previous?.uid).toBe('cutlet-numbers');
+    expect(next?.uid).toBe('archaic-horizon-net-label');
+    expect(screen.getByText('Oldest article')).toBeInTheDocument();
+    const reveal = screen.getByRole('navigation', { name: 'More posts' });
+    const titles = within(reveal)
+      .getAllByRole('heading', { level: 2 })
+      .map((title) => title.textContent)
+      .filter((title) => title !== 'Please sir, may I have some more?');
+    expect(titles).toEqual([previous?.title, next?.title]);
+    expect(reveal.querySelectorAll('.bg-card')).toHaveLength(1);
+  });
+
+  test('then the newest post wraps around to the oldest', async () => {
+    const { previous, next } = adjacentPostsByPublishedDate(
+      getPosts(),
+      'archaic-horizon-net-label',
+    );
+
+    await renderServer(
+      await PostDetailFrame({
+        uid: 'archaic-horizon-net-label',
+        children: <p>Newest article</p>,
+      }),
+    );
+
+    expect(previous?.uid).toBe('cadmium');
+    expect(next?.uid).toBe('neon-orbs');
+    const reveal = screen.getByRole('navigation', { name: 'More posts' });
+    const titles = within(reveal)
+      .getAllByRole('heading', { level: 2 })
+      .map((title) => title.textContent)
+      .filter((title) => title !== 'Please sir, may I have some more?');
+    expect(titles).toEqual([previous?.title, next?.title]);
   });
 });
