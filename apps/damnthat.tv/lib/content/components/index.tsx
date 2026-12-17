@@ -1,4 +1,5 @@
 import path from 'node:path';
+import dynamic from 'next/dynamic';
 import { ContentImage } from '@/components/content-image';
 import {
   InlinePlayer,
@@ -6,7 +7,6 @@ import {
 } from '@workspace/ui/components/inline-player';
 import { resolveContentFileSrc } from '../files';
 import { readImageSize, resolveContentImageSrc } from '../images';
-import { CandybarCanvas } from './candybar-canvas';
 import { CodeBlock } from './code-block';
 import { Embed } from './embed';
 import { FileDownload } from './file-download';
@@ -15,6 +15,10 @@ import { MarkdownPre } from './markdown-code';
 import { Media } from './media';
 import { proseBlocks } from './prose-blocks';
 import { Swimlane } from './swimlane';
+
+const CandybarCanvas = dynamic(() =>
+  import('./candybar-canvas').then((mod) => mod.CandybarCanvas),
+);
 
 type ImageProps = {
   src?: string;
