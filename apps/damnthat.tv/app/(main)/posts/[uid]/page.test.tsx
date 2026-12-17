@@ -60,7 +60,9 @@ describe('given /posts/[uid]', () => {
     expect(metadata.description).toContain('electronic music net label');
     expect(metadata.openGraph?.images).toEqual([
       expect.objectContaining({
-        url: '/content-images/posts/archaic-horizon-net-label/meta.jpg',
+        url: expect.stringMatching(
+          /^\/content-images\/v\/\d+\/posts\/archaic-horizon-net-label\/meta\.jpg$/,
+        ),
       }),
     ]);
 

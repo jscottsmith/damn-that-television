@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 
 export const CONTENT_IMAGE_PREFIX = '/content-images';
@@ -64,21 +64,31 @@ export function resolveContentImageSrc(
   }
 
   const urlPath = relative.split(path.sep).join('/');
-  return `${CONTENT_IMAGE_PREFIX}/${urlPath}`;
+  const version = contentImageVersion(absolute);
+  return `${CONTENT_IMAGE_PREFIX}/${version}${urlPath}`;
+}
+
+function contentImageVersion(filePath: string): string {
+  try {
+    return `v/${Math.round(statSync(filePath).mtimeMs)}/`;
+  } catch {
+    return '';
+  }
 }
 
 export function contentImageAbsolutePath(
   src: string,
   contentRoot = defaultContentRoot(),
 ): string | null {
+  const pathname = src.split(/[?#]/)[0] ?? src;
   const prefix = `${CONTENT_IMAGE_PREFIX}/`;
-  if (!src.startsWith(prefix)) {
+  if (!pathname.startsWith(prefix)) {
     return null;
   }
 
   return resolveContentImageFile(
     contentRoot,
-    src.slice(prefix.length).split('/'),
+    pathname.slice(prefix.length).split('/'),
   );
 }
 
@@ -98,12 +108,17 @@ export function resolveContentImageFile(
   contentRoot: string,
   segments: string[],
 ): string | null {
-  if (segments.length === 0) {
+  const parts =
+    segments[0] === 'v' && /^\d+$/.test(segments[1] ?? '')
+      ? segments.slice(2)
+      : segments;
+
+  if (parts.length === 0) {
     return null;
   }
 
   const root = path.resolve(contentRoot);
-  const absolute = path.resolve(root, ...segments);
+  const absolute = path.resolve(root, ...parts);
   const relative = path.relative(root, absolute);
 
   if (relative.startsWith('..') || path.isAbsolute(relative)) {
