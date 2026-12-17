@@ -14,6 +14,7 @@ import {
   kindTitle,
   POST_SORTS,
   parsePostSort,
+  postsListingHref,
   type PostSort,
 } from '../posts-query';
 
@@ -42,18 +43,7 @@ export function PostsHeader({
   }));
 
   function visit(next: { kind: string | null; sort: PostSort }) {
-    const params = new URLSearchParams();
-
-    if (next.kind) {
-      params.set('kind', next.kind);
-    }
-
-    if (next.sort !== 'newest') {
-      params.set('sort', next.sort);
-    }
-
-    const query = params.toString();
-    router.push(query ? `/posts?${query}` : '/posts', { scroll: false });
+    router.push(postsListingHref(next), { scroll: false });
   }
 
   return (

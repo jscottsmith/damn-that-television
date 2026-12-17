@@ -115,7 +115,9 @@ describe('given /posts/[uid]', () => {
       Node.DOCUMENT_POSITION_FOLLOWING,
     );
     const postedIn = document.querySelector('[data-kind="project"]');
-    expect(postedIn).toHaveTextContent('Posted in projects.');
+    expect(postedIn).toHaveTextContent(
+      'Posted in projects on September 21, 2025.',
+    );
     expect(screen.getByRole('link', { name: 'projects' })).toHaveAttribute(
       'href',
       '/posts?kind=project',
@@ -143,10 +145,13 @@ describe('given /posts/[uid]', () => {
     );
 
     expect(document.querySelector('[data-kind="sketch"]')).toHaveTextContent(
-      'Posted in sketches.',
+      'Posted in sketches on January 1, 2024.',
     );
     const tags = screen.getByRole('list', { name: 'Tags' });
-    expect(within(tags).getByText('canvas')).toBeInTheDocument();
+    expect(within(tags).getByText('canvas')).toHaveAttribute(
+      'data-variant',
+      'outline',
+    );
     expect(within(tags).queryByText('sketch')).not.toBeInTheDocument();
   });
 

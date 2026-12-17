@@ -4,7 +4,7 @@ import { screen } from '@testing-library/react';
 import { getPosts } from '../../../lib/content/read';
 import { renderServer } from '../../../test/render-server';
 import { metadata, PostsIndex } from './page';
-import { kindName, postsForListing } from './posts-query';
+import { kindName, postsForListing, postsListingHref } from './posts-query';
 
 jest.mock('../../../lib/content/render', () => ({
   renderContentMdx: async (source: string) => source,
@@ -43,19 +43,31 @@ describe('given /posts', () => {
     expect(
       screen.queryByRole('heading', { name: 'Posts belong here' }),
     ).not.toBeInTheDocument();
-    expect(screen.getByText('Posted in projects.')).toHaveAttribute(
-      'data-kind',
-      'project',
+    expect(document.querySelector('[data-kind="project"]')).toHaveTextContent(
+      'Posted in projects on March 1, 2024.',
     );
-    expect(screen.getAllByText('Posted in articles.')).toHaveLength(2);
+    const articles = document.querySelectorAll('[data-kind="article"]');
+    expect(articles).toHaveLength(2);
+    expect(articles[0]).toHaveTextContent(
+      'Posted in articles on June 1, 2022.',
+    );
+    expect(articles[1]).toHaveTextContent(
+      'Posted in articles on January 1, 2020.',
+    );
+    expect(
+      screen.queryByRole('list', { name: 'Tags' }),
+    ).not.toBeInTheDocument();
 
     const hrefs = screen
       .getAllByRole('link')
       .map((link) => link.getAttribute('href'));
     expect(hrefs).toEqual([
       '/posts/newer-post',
+      '/posts?kind=project',
       '/posts/sample-post',
+      '/posts?kind=article',
       '/posts/older-post',
+      '/posts?kind=article',
     ]);
     expect(
       screen.queryByRole('link', { name: /Draft Post/ }),
@@ -85,5 +97,10 @@ describe('given /posts', () => {
       postsForListing(posts, { sort: 'oldest' }).posts.map((post) => post.uid),
     ).toEqual(['older-post', 'sample-post', 'newer-post']);
     expect(postsForListing(posts, { kind: 'missing' }).kind).toBeNull();
+    expect(postsListingHref({ kind: 'article', sort: 'title' })).toBe(
+      '/posts?kind=article&sort=title',
+    );
+    expect(postsListingHref({ sort: 'newest' })).toBe('/posts');
+    expect(postsListingHref()).toBe('/posts');
   });
 });

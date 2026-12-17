@@ -8,6 +8,7 @@ import { ContentImage } from '@/components/content-image';
 import { pageTitle } from '@/constants/app';
 import { PostedIn } from '../component/posted-in';
 import Tags from '../component/tags';
+import { postsListingHref } from '../posts-query';
 import {
   contentImageDimensions,
   defaultContentRoot,
@@ -96,7 +97,7 @@ export async function PostArticle({ post }: { post: ContentPost }) {
         </Link>
       </nav>
       <header className="mb-8 xl:mb-12">
-        {post.hero ? (
+        {post.hero && post.kind !== 'sketch' ? (
           <ContentImage
             src={post.hero}
             alt={post.heroAlt || post.title}
@@ -111,17 +112,20 @@ export async function PostArticle({ post }: { post: ContentPost }) {
             {post.title}
           </h1>
           {description ? (
-            <Prose className="prose-md mx-auto mt-4 text-center text-balance">
+            <Prose className="prose-md mx-auto mt-3 mb-8 text-center text-balance">
               {description}
             </Prose>
           ) : null}
-          <div className="mt-4 flex flex-col items-center gap-3">
+          <div className="mt-4 flex w-full flex-wrap items-center justify-center gap-3 *:mx-auto">
             <PostedIn
               kind={post.kind}
-              href={`/posts?kind=${encodeURIComponent(post.kind)}`}
+              publishedOn={post.publishedOn}
+              href={postsListingHref({ kind: post.kind })}
               className="text-center"
             />
-            {post.tags.length > 0 ? <Tags tags={post.tags} /> : null}
+            {post.tags.length > 0 ? (
+              <Tags tags={post.tags} size="sm" className="justify-center" />
+            ) : null}
           </div>
         </div>
         <hr />
