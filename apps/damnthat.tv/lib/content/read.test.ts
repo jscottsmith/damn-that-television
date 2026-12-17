@@ -20,7 +20,11 @@ describe('given a fixture post', () => {
       title: 'Fixture Title',
       kind: 'article',
       hero: '/content-images/posts/sample-post/hero.jpg',
+      metaDescription: 'Fixture description',
     });
+    expect(getPost('newer-post', { root: fixturesRoot })?.metaDescription).toBe(
+      'Published after the fixture.',
+    );
     expect(post?.body).toContain('Fixture body paragraph');
   });
 });
