@@ -194,6 +194,7 @@ describe('given /posts/[uid]', () => {
     expect(screen.getByText('Article body')).toBeInTheDocument();
     const reveal = screen.getByRole('navigation', { name: 'More posts' });
     expect(reveal).toHaveClass('sticky', 'bottom-0', 'z-0', 'items-center');
+    expect(reveal.className).not.toMatch(/min-h-|p-12|md:p-20|xl:p-32/);
     expect(reveal.querySelectorAll('.bg-card')).toHaveLength(1);
     expect(reveal.querySelector('ul')).toHaveClass(
       'flex-col',

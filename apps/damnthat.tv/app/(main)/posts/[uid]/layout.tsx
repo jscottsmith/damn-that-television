@@ -14,7 +14,7 @@ export async function PostDetailFrame({
   const { previous, next } = adjacentPostsByPublishedDate(getPosts(), uid);
 
   return (
-    <div className="relative overflow-clip">
+    <div className="relative">
       <PostSheet className="relative z-1">{children}</PostSheet>
       {previous || next ? await AdjacentPostsReveal({ previous, next }) : null}
     </div>
