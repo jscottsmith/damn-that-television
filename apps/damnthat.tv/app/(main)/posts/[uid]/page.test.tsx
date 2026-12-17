@@ -112,15 +112,40 @@ describe('given /posts/[uid]', () => {
     expect(title.compareDocumentPosition(description)).toBe(
       Node.DOCUMENT_POSITION_FOLLOWING,
     );
-    expect(screen.getByText('project')).toHaveAttribute('data-kind', 'project');
+    const postedIn = document.querySelector('[data-kind="project"]');
+    expect(postedIn).toHaveTextContent('Posted in projects.');
+    expect(screen.getByRole('link', { name: 'projects' })).toHaveAttribute(
+      'href',
+      '/posts?kind=project',
+    );
     expect(
-      within(screen.getByRole('list', { name: 'Tags' })).queryByText('project'),
+      screen.queryByRole('list', { name: 'Tags' }),
     ).not.toBeInTheDocument();
     const hero = screen.getByRole('img', {
       name: 'Archaic Horizon logotype',
     });
     expect(hero.getAttribute('style') ?? '').toContain('data:image/svg+xml');
     expect(screen.getByText(/In late 2006/)).toBeInTheDocument();
+  });
+
+  test('then kind is a note and tags stay in their list', async () => {
+    await renderServer(
+      await PostArticle({
+        post: post({
+          kind: 'sketch',
+          tags: ['canvas'],
+          description: '',
+          body: 'Post body',
+        }),
+      }),
+    );
+
+    expect(document.querySelector('[data-kind="sketch"]')).toHaveTextContent(
+      'Posted in sketches.',
+    );
+    const tags = screen.getByRole('list', { name: 'Tags' });
+    expect(within(tags).getByText('canvas')).toBeInTheDocument();
+    expect(within(tags).queryByText('sketch')).not.toBeInTheDocument();
   });
 
   test('then an empty description is omitted', async () => {
