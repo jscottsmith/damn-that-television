@@ -105,7 +105,10 @@ function readPost(filePath: string, root: string): ContentPost {
     heroAlt: frontmatter.imageAlt ?? '',
     thumb: resolveContentImageSrc(root, directory, thumb),
     metaTitle: frontmatter.metaTitle ?? '',
-    metaDescription: frontmatter.metaDescription ?? '',
+    metaDescription:
+      frontmatter.metaDescription?.trim() ||
+      frontmatter.description?.trim() ||
+      '',
     metaImage: frontmatter.metaImage
       ? resolveContentImageSrc(root, directory, frontmatter.metaImage)
       : '',
