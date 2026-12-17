@@ -325,7 +325,7 @@ class CreepSketch {
     ctx.fillStyle = BACKGROUND;
     ctx.fillRect(0, 0, bounds.w, bounds.h);
     for (const eye of this.eyes) eye.draw(ctx);
-    if (!pointer?.lastPosition) return;
+    if (!pointer || !pointer.lastPosition) return;
     ctx.strokeStyle = '#fff';
     ctx.lineWidth = 2 * this.dpr;
     ctx.beginPath();
@@ -342,7 +342,7 @@ class CreepSketch {
   update = ({ pointer, tick, bounds }: Canvas) => {
     let lookX = Math.sin(tick / 100) * bounds.w;
     let lookY = Math.sin(tick / 110) * (bounds.h / 3) + bounds.h / 3;
-    if (pointer?.lastPosition) {
+    if (pointer && pointer.lastPosition) {
       lookX = pointer.position.x;
       lookY = pointer.position.y;
     }

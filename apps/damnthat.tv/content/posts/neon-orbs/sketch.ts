@@ -287,7 +287,7 @@ class NeonOrbsSketch {
       orb.draw(ctx, cx, cy, tick);
     }
 
-    if (!pointer?.lastPosition) return;
+    if (!pointer || !pointer.lastPosition) return;
     ctx.beginPath();
     ctx.arc(pointer.position.x, pointer.position.y, 10 * dpr, 0, Math.PI * 2);
     ctx.lineWidth = 2 * dpr;

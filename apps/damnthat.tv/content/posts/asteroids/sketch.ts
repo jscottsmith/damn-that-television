@@ -751,7 +751,7 @@ class SpatialGrid {
     const checked = {};
 
     // store collision pairs
-    const pairs = [];
+    const pairs: any[][] = [];
 
     // reset counts, for debug/comparison purposes
     this.collisionTests = 0;
@@ -965,7 +965,7 @@ function generatePolygon(ctrX, ctrY, aveRadius = 100, numVerts = 6) {
   spikeyness = clip(spikeyness, 0, 1) * aveRadius;
 
   // generate n angle steps
-  const angleSteps = [];
+  const angleSteps: number[] = [];
   const lower = (2 * Math.PI) / numVerts - irregularity;
   const upper = (2 * Math.PI) / numVerts + irregularity;
   let sum = 0;
@@ -982,7 +982,7 @@ function generatePolygon(ctrX, ctrY, aveRadius = 100, numVerts = 6) {
     angleSteps[i] = angleSteps[i] / k;
   }
 
-  const points = [];
+  const points: { x: number; y: number }[] = [];
   let angle = getRandomInt(0, 2 * Math.PI);
 
   for (var i = 0; i < numVerts; i++) {
@@ -1016,7 +1016,7 @@ function getRandomInt(min, max) {
   return Math.floor(Math.random() * (max - min + 1)) + min;
 }
 
-function randomGauss(mu, sigma, nsamples) {
+function randomGauss(mu, sigma, nsamples = 6) {
   // http://stackoverflow.com/a/33567961
   if (!nsamples) nsamples = 6;
   if (!sigma) sigma = 1;

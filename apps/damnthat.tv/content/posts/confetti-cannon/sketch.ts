@@ -246,7 +246,7 @@ class ConfettiSketch {
   }
 
   drawPointer(ctx: CanvasRenderingContext2D, pointer: Canvas['pointer']) {
-    if (!pointer?.lastPosition) return;
+    if (!pointer || !pointer.lastPosition) return;
 
     ctx.beginPath();
     ctx.arc(

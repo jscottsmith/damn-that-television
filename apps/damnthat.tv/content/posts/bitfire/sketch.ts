@@ -48,8 +48,8 @@ function flameColors(size: number) {
   context.fillRect(0, 0, size, 1);
 
   return Array.from({ length: size }, (_, x) => {
-    const [red, green, blue] = context.getImageData(x, 0, 1, 1).data;
-    return `rgb(${red}, ${green}, ${blue})`;
+    const data = context.getImageData(x, 0, 1, 1).data;
+    return `rgb(${data[0]}, ${data[1]}, ${data[2]})`;
   });
 }
 
@@ -165,7 +165,7 @@ class BitfireSketch {
     pointer: Canvas['pointer'],
     dpr: number,
   ) {
-    if (!pointer?.lastPosition) return;
+    if (!pointer || !pointer.lastPosition) return;
 
     ctx.beginPath();
     ctx.arc(pointer.position.x, pointer.position.y, 10 * dpr, 0, Math.PI * 2);

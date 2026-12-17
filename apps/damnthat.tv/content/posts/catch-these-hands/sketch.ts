@@ -324,7 +324,7 @@ class HandsSketch {
     ctx.fillRect(0, 0, bounds.w, bounds.h);
     for (const arm of this.arms) arm.draw(ctx);
 
-    if (!pointer?.lastPosition) return;
+    if (!pointer || !pointer.lastPosition) return;
     ctx.strokeStyle = CURSOR;
     ctx.lineWidth = 2 * this.dpr;
     ctx.beginPath();
