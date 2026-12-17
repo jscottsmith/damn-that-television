@@ -1,4 +1,5 @@
 import { type Canvas } from '@gush/candybar';
+import handAsset from './hand.svg';
 
 const BACKGROUND = '#EDF8FF';
 const PINK = '#EA94BA';
@@ -116,20 +117,7 @@ class Stick {
   }
 }
 
-function capsule(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  width: number,
-  height: number,
-) {
-  const radius = width / 2;
-  ctx.beginPath();
-  ctx.arc(x + radius, y + radius, radius, Math.PI, 0);
-  ctx.arc(x + radius, y + height - radius, radius, 0, Math.PI);
-  ctx.closePath();
-  ctx.fill();
-}
+const handSrc = typeof handAsset === 'string' ? handAsset : handAsset.src;
 
 class Hand {
   tip: PhysicsPoint;
@@ -137,6 +125,11 @@ class Hand {
   width: number;
   isLeft: boolean;
   theta = 0;
+  image: HTMLImageElement;
+  buffer: HTMLCanvasElement;
+  w = 0;
+  h = 0;
+  ready = false;
 
   constructor(
     tip: PhysicsPoint,
@@ -148,6 +141,19 @@ class Hand {
     this.previous = previous;
     this.width = width;
     this.isLeft = isLeft;
+    this.buffer = document.createElement('canvas');
+    this.image = new Image();
+    this.image.onload = () => {
+      const sourceWidth = this.image.naturalWidth || 236;
+      const sourceHeight = this.image.naturalHeight || 318;
+      const w = this.width;
+      const h = w / (sourceWidth / sourceHeight);
+      this.w = this.buffer.width = w;
+      this.h = this.buffer.height = h;
+      this.buffer.getContext('2d')?.drawImage(this.image, 0, 0, w, h);
+      this.ready = true;
+    };
+    this.image.src = handSrc;
   }
 
   update() {
@@ -155,40 +161,13 @@ class Hand {
   }
 
   draw(ctx: CanvasRenderingContext2D) {
-    const size = this.width;
+    if (!this.ready) return;
+
     ctx.save();
     ctx.translate(this.tip.x, this.tip.y);
     if (this.isLeft) ctx.scale(-1, 1);
     ctx.rotate(this.isLeft ? -this.theta : this.theta);
-    ctx.translate(-size / 2.7, -size);
-    ctx.fillStyle = PINK;
-    const fingerWidth = size * 0.16;
-    const fingerHeight = size * 0.48;
-    for (let index = 0; index < 4; index += 1) {
-      capsule(
-        ctx,
-        size * 0.14 + index * fingerWidth * 1.35,
-        0,
-        fingerWidth,
-        fingerHeight,
-      );
-    }
-    ctx.beginPath();
-    ctx.ellipse(
-      size * 0.52,
-      size * 0.62,
-      size * 0.34,
-      size * 0.28,
-      0,
-      0,
-      Math.PI * 2,
-    );
-    ctx.fill();
-    ctx.save();
-    ctx.translate(size * 0.02, size * 0.5);
-    ctx.rotate(-0.7);
-    capsule(ctx, 0, 0, fingerWidth, size * 0.32);
-    ctx.restore();
+    ctx.drawImage(this.buffer, -this.w / 2.7, -this.h / 1.2, this.w, this.h);
     ctx.restore();
   }
 }

@@ -1,4 +1,5 @@
 import { type Canvas } from '@gush/candybar';
+import burgerAsset from './hamburger.png';
 
 type Bounds = { x: number; y: number; width: number; height: number };
 
@@ -53,71 +54,18 @@ function random(min: number, max: number) {
   return Math.random() * (max - min) + min;
 }
 
-function drawBurger(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  size: number,
-) {
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.fillStyle = '#f0a04b';
-  ctx.beginPath();
-  ctx.ellipse(
-    size / 2,
-    size * 0.74,
-    size * 0.42,
-    size * 0.14,
-    0,
-    0,
-    Math.PI * 2,
-  );
-  ctx.fill();
-  ctx.fillStyle = '#6b3e26';
-  ctx.fillRect(size * 0.14, size * 0.5, size * 0.72, size * 0.14);
-  ctx.fillStyle = '#f2c14e';
-  ctx.beginPath();
-  ctx.moveTo(size * 0.1, size * 0.52);
-  ctx.lineTo(size * 0.9, size * 0.48);
-  ctx.lineTo(size * 0.82, size * 0.58);
-  ctx.lineTo(size * 0.16, size * 0.6);
-  ctx.fill();
-  ctx.fillStyle = '#7dbe4a';
-  ctx.beginPath();
-  ctx.ellipse(
-    size / 2,
-    size * 0.48,
-    size * 0.4,
-    size * 0.07,
-    0,
-    0,
-    Math.PI * 2,
-  );
-  ctx.fill();
-  ctx.fillStyle = '#e8923a';
-  ctx.beginPath();
-  ctx.arc(size / 2, size * 0.42, size * 0.36, Math.PI, 0);
-  ctx.closePath();
-  ctx.fill();
-  ctx.fillStyle = '#fff3d0';
-  for (const [sx, sy] of [
-    [0.4, 0.26],
-    [0.58, 0.22],
-    [0.48, 0.34],
-  ] as const) {
-    ctx.beginPath();
-    ctx.ellipse(
-      size * sx,
-      size * sy,
-      size * 0.035,
-      size * 0.02,
-      0.5,
-      0,
-      Math.PI * 2,
-    );
-    ctx.fill();
+const burgerSrc =
+  typeof burgerAsset === 'string' ? burgerAsset : burgerAsset.src;
+
+let burgerImage: HTMLImageElement | null = null;
+
+function burgerPicture() {
+  if (!burgerImage) {
+    burgerImage = new Image();
+    burgerImage.src = burgerSrc;
   }
-  ctx.restore();
+
+  return burgerImage;
 }
 
 class Explosion {
@@ -219,11 +167,16 @@ class Burger {
   }
 
   draw(ctx: CanvasRenderingContext2D) {
-    drawBurger(
-      ctx,
+    const image = burgerPicture();
+    if (!image.complete || image.naturalWidth === 0) return;
+
+    const size = this.radius * 2;
+    ctx.drawImage(
+      image,
       this.center.x - this.radius,
       this.center.y - this.radius,
-      this.radius * 2,
+      size,
+      size,
     );
   }
 }
