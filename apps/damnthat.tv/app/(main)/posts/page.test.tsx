@@ -4,6 +4,7 @@ import { screen } from '@testing-library/react';
 import { getPosts } from '../../../lib/content/read';
 import { renderServer } from '../../../test/render-server';
 import { metadata, PostsIndex } from './page';
+import { kindName, postsForListing } from './posts-query';
 
 jest.mock('../../../lib/content/render', () => ({
   renderContentMdx: async (source: string) => source,
@@ -25,7 +26,7 @@ const removedClient = ['pris', 'micio'].join('');
 describe('given /posts', () => {
   test('then the title names the index', () => {
     expect(metadata.title).toBe(
-      'Projects, articles and more | Damn that television!',
+      'Projects, Articles & More | Damn that television!',
     );
   });
 
@@ -42,7 +43,11 @@ describe('given /posts', () => {
     expect(
       screen.queryByRole('heading', { name: 'Posts belong here' }),
     ).not.toBeInTheDocument();
-    expect(screen.getByText('project')).toHaveAttribute('data-kind', 'project');
+    expect(screen.getByText('Posted in projects.')).toHaveAttribute(
+      'data-kind',
+      'project',
+    );
+    expect(screen.getAllByText('Posted in articles.')).toHaveLength(2);
 
     const hrefs = screen
       .getAllByRole('link')
@@ -58,5 +63,27 @@ describe('given /posts', () => {
     expect(
       screen.getByText('Published after the fixture.'),
     ).toBeInTheDocument();
+  });
+
+  test('then kind and sort narrow the listing', () => {
+    setNodeEnv('production');
+    const posts = getPosts({ root: fixturesRoot });
+
+    expect(kindName('sketch')).toBe('sketches');
+    expect(postsForListing(posts, {}).posts.map((post) => post.uid)).toEqual([
+      'newer-post',
+      'sample-post',
+      'older-post',
+    ]);
+    expect(
+      postsForListing(posts, { kind: 'article' }).posts.map((post) => post.uid),
+    ).toEqual(['sample-post', 'older-post']);
+    expect(
+      postsForListing(posts, { sort: 'title' }).posts.map((post) => post.title),
+    ).toEqual(['Fixture Title', 'Newer Post', 'Older Post']);
+    expect(
+      postsForListing(posts, { sort: 'oldest' }).posts.map((post) => post.uid),
+    ).toEqual(['older-post', 'sample-post', 'newer-post']);
+    expect(postsForListing(posts, { kind: 'missing' }).kind).toBeNull();
   });
 });

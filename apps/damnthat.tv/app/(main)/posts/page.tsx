@@ -1,10 +1,11 @@
-import { Badge } from '@workspace/ui/components/badge';
 import { Prose } from '@workspace/ui/components/typography/prose';
 import { ArrowRightIcon } from '@heroicons/react/24/outline';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ContentImage } from '@/components/content-image';
 import { pageTitle } from '@/constants/app';
+import { PostedIn } from './component/posted-in';
+import { PostsHeader } from './component/posts-header';
 import Tags from './component/tags';
 import { SurfaceInteractiveSimple } from '@/components/surface-interactive';
 import {
@@ -14,6 +15,8 @@ import {
 import { getPosts } from '../../../lib/content/read';
 import { renderContentMdx } from '../../../lib/content/render';
 import type { ContentPost } from '../../../lib/content/types';
+import { postsForListing } from './posts-query';
+
 
 export const metadata: Metadata = {
   title: pageTitle('Projects, Articles & More'),
@@ -71,8 +74,8 @@ export async function PostsIndex({ posts }: { posts: ContentPost[] }) {
                           {description}
                         </Prose>
                       ) : null}
-                      <div className="mt-3 flex flex-wrap items-center gap-2">
-                        <Badge data-kind={post.kind}>{post.kind}</Badge>
+                      <div className="mt-3 flex flex-col items-start gap-2">
+                        <PostedIn kind={post.kind} />
                         {post.tags.length > 0 ? (
                           <Tags tags={post.tags} />
                         ) : null}
@@ -90,6 +93,26 @@ export async function PostsIndex({ posts }: { posts: ContentPost[] }) {
   );
 }
 
-export default function Page() {
-  return <PostsIndex posts={getPosts()} />;
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: Promise<{ kind?: string; sort?: string }>;
+}) {
+  const query = await searchParams;
+  const listing = postsForListing(getPosts(), query);
+
+  return (
+    <>
+      <PostsHeader
+        kinds={listing.kinds}
+        kind={listing.kind}
+        sort={listing.sort}
+      />
+      {listing.posts.length === 0 ? (
+        <p className="text-muted-foreground text-sm">No posts in this kind.</p>
+      ) : (
+        <PostsIndex posts={listing.posts} />
+      )}
+    </>
+  );
 }

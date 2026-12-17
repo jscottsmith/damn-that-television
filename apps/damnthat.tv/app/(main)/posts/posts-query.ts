@@ -1,0 +1,114 @@
+import type { ContentPost } from '../../../lib/content/types';
+
+export const POST_SORTS = [
+  { value: 'newest', label: 'Date, newest' },
+  { value: 'oldest', label: 'Date, oldest' },
+  { value: 'title', label: 'Title, A–Z' },
+  { value: 'title-desc', label: 'Title, Z–A' },
+] as const;
+
+export type PostSort = (typeof POST_SORTS)[number]['value'];
+
+const KIND_ORDER = ['article', 'project', 'sketch'];
+
+export function kindName(kind: string): string {
+  const normalized = kind.trim().toLowerCase();
+
+  if (/(s|x|z|ch|sh)$/i.test(normalized)) {
+    return `${normalized}es`;
+  }
+
+  if (/[^aeiou]y$/i.test(normalized)) {
+    return `${normalized.slice(0, -1)}ies`;
+  }
+
+  return `${normalized}s`;
+}
+
+export function kindTitle(kind: string): string {
+  const name = kindName(kind);
+  return name.charAt(0).toUpperCase() + name.slice(1);
+}
+
+export function parsePostSort(value?: string | null): PostSort {
+  return POST_SORTS.some((item) => item.value === value)
+    ? (value as PostSort)
+    : 'newest';
+}
+
+export function postKinds(posts: ContentPost[]): string[] {
+  return Array.from(new Set(posts.map((post) => post.kind))).sort((a, b) => {
+    const aIndex = KIND_ORDER.indexOf(a);
+    const bIndex = KIND_ORDER.indexOf(b);
+
+    if (aIndex === -1 && bIndex === -1) {
+      return a.localeCompare(b);
+    }
+
+    if (aIndex === -1) {
+      return 1;
+    }
+
+    if (bIndex === -1) {
+      return -1;
+    }
+
+    return aIndex - bIndex;
+  });
+}
+
+function publishedTime(value: string): number {
+  const normalized = value.replace(/([+-]\d{2})(\d{2})$/, '$1:$2');
+  const time = Date.parse(normalized);
+  return Number.isNaN(time) ? 0 : time;
+}
+
+function sortPosts(posts: ContentPost[], sort: PostSort): ContentPost[] {
+  const sorted = [...posts];
+
+  if (sort === 'title' || sort === 'title-desc') {
+    sorted.sort((a, b) => {
+      const byTitle = a.title.localeCompare(b.title, 'en', {
+        sensitivity: 'base',
+      });
+      if (byTitle !== 0) {
+        return sort === 'title-desc' ? -byTitle : byTitle;
+      }
+
+      return publishedTime(b.publishedOn) - publishedTime(a.publishedOn);
+    });
+    return sorted;
+  }
+
+  sorted.sort(
+    (a, b) => publishedTime(b.publishedOn) - publishedTime(a.publishedOn),
+  );
+
+  if (sort === 'oldest') {
+    sorted.reverse();
+  }
+
+  return sorted;
+}
+
+export function postsForListing(
+  posts: ContentPost[],
+  query: { kind?: string | null; sort?: string | null },
+): {
+  posts: ContentPost[];
+  kinds: string[];
+  kind: string | null;
+  sort: PostSort;
+} {
+  const kinds = postKinds(posts);
+  const kind = query.kind && kinds.includes(query.kind) ? query.kind : null;
+  const sort = parsePostSort(query.sort);
+  const filtered = kind ? posts.filter((post) => post.kind === kind) : posts;
+
+  return {
+    posts: sortPosts(filtered, sort),
+    kinds,
+    kind,
+    sort,
+  };
+}

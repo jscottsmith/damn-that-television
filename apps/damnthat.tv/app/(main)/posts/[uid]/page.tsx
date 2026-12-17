@@ -1,5 +1,4 @@
 import { ArrowLeftIcon } from '@heroicons/react/24/outline';
-import { Badge } from '@workspace/ui/components/badge';
 import { buttonVariants } from '@workspace/ui/components/button';
 import { Prose } from '@workspace/ui/components/typography/prose';
 import type { Metadata } from 'next';
@@ -7,6 +6,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ContentImage } from '@/components/content-image';
 import { pageTitle } from '@/constants/app';
+import { PostedIn } from '../component/posted-in';
 import Tags from '../component/tags';
 import {
   contentImageDimensions,
@@ -114,9 +114,13 @@ export async function PostArticle({ post }: { post: ContentPost }) {
               {description}
             </Prose>
           ) : null}
-          <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
-            <Badge data-kind={post.kind}>{post.kind}</Badge>
-            <Tags tags={post.tags} />
+          <div className="mt-4 flex flex-col items-center gap-3">
+            <PostedIn
+              kind={post.kind}
+              href={`/posts?kind=${encodeURIComponent(post.kind)}`}
+              className="text-center"
+            />
+            {post.tags.length > 0 ? <Tags tags={post.tags} /> : null}
           </div>
         </div>
         <hr />
