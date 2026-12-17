@@ -36,6 +36,49 @@ export function parsePostSort(value?: string | null): PostSort {
     : 'newest';
 }
 
+export function postsListingHref(
+  query: {
+    kind?: string | null;
+    sort?: string | null;
+  } = {},
+): string {
+  const params = new URLSearchParams();
+  const kind = query.kind?.trim();
+
+  if (kind) {
+    params.set('kind', kind);
+  }
+
+  const sort = parsePostSort(query.sort);
+  if (query.sort && sort !== 'newest') {
+    params.set('sort', sort);
+  }
+
+  const search = params.toString();
+  return search ? `/posts?${search}` : '/posts';
+}
+
+const publishedDateFormat = new Intl.DateTimeFormat('en-US', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+
+export function formatPublishedOn(value: string): string | null {
+  const normalized = value.trim().replace(/([+-]\d{2})(\d{2})$/, '$1:$2');
+  if (!normalized) {
+    return null;
+  }
+
+  const time = Date.parse(normalized);
+  if (Number.isNaN(time)) {
+    return null;
+  }
+
+  return publishedDateFormat.format(new Date(time));
+}
+
 export function postKinds(posts: ContentPost[]): string[] {
   return Array.from(new Set(posts.map((post) => post.kind))).sort((a, b) => {
     const aIndex = KIND_ORDER.indexOf(a);
