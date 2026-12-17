@@ -109,6 +109,9 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      // Next.js 16 leaves `scroll-behavior: smooth` in place during
+      // navigations unless this is set, so the page never jumps to the top.
+      data-scroll-behavior="smooth"
       className={clsx(poppins.variable, poppins.className, futura.variable)}
       suppressHydrationWarning
     >
