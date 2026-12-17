@@ -277,7 +277,7 @@ class NeonOrbsSketch {
     this.rebuild(canvas);
   };
 
-  draw = ({ ctx, bounds, tick }: Canvas) => {
+  draw = ({ ctx, bounds, tick, pointer, dpr }: Canvas) => {
     ctx.fillStyle = BACKGROUND;
     ctx.fillRect(0, 0, bounds.w, bounds.h);
 
@@ -286,6 +286,13 @@ class NeonOrbsSketch {
     for (const orb of this.orbs) {
       orb.draw(ctx, cx, cy, tick);
     }
+
+    if (!pointer?.lastPosition) return;
+    ctx.beginPath();
+    ctx.arc(pointer.position.x, pointer.position.y, 10 * dpr, 0, Math.PI * 2);
+    ctx.lineWidth = 2 * dpr;
+    ctx.strokeStyle = '#fff';
+    ctx.stroke();
   };
 
   update = (canvas: Canvas) => {

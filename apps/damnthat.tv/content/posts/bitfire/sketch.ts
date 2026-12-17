@@ -129,7 +129,7 @@ class BitfireSketch {
     this.createMatrix(canvas);
   };
 
-  draw = ({ ctx, pointer, tick, bounds }: Canvas) => {
+  draw = ({ ctx, pointer, tick, bounds, dpr }: Canvas) => {
     let column: number;
     let row: number;
 
@@ -156,7 +156,23 @@ class BitfireSketch {
         pixel.update();
       }
     }
+
+    this.drawPointer(ctx, pointer, dpr);
   };
+
+  drawPointer(
+    ctx: CanvasRenderingContext2D,
+    pointer: Canvas['pointer'],
+    dpr: number,
+  ) {
+    if (!pointer?.lastPosition) return;
+
+    ctx.beginPath();
+    ctx.arc(pointer.position.x, pointer.position.y, 10 * dpr, 0, Math.PI * 2);
+    ctx.lineWidth = 2 * dpr;
+    ctx.strokeStyle = '#fff';
+    ctx.stroke();
+  }
 
   cell = 8;
 
