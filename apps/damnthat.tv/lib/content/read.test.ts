@@ -124,7 +124,7 @@ describe('given repository posts', () => {
 
     const bitfire = getPost('bitfire');
     expect(bitfire?.kind).toBe('sketch');
-    expect(bitfire?.title).toBe('Bitfire 🔥');
+    expect(bitfire?.title).toBe('Bitfire');
     expect(bitfire?.publishedOn).toBe('2018-12-31T19:12:45.000Z');
     expect(bitfire?.updatedOn).toBe('2019-01-02T03:35:10.000Z');
     expect(bitfire?.description).toBe('mouse/touch to control the fire');
@@ -165,10 +165,10 @@ describe('given repository posts', () => {
 
     const hands = getPost('catch-these-hands');
     expect(hands?.kind).toBe('sketch');
-    expect(hands?.title).toBe('🙌🏻 Catch these hands');
+    expect(hands?.title).toBe('Catch these hands');
     expect(hands?.publishedOn).toBe('2018-07-28T19:13:38.000Z');
     expect(hands?.updatedOn).toBe('2025-10-10T05:48:18.571Z');
-    expect(hands?.description).toBe('👋🏻 Mouseover to interact.');
+    expect(hands?.description).toBe('Mouseover to interact.');
     expect(hands?.tags).toEqual([
       'hello-world',
       'canvas',
@@ -196,10 +196,10 @@ describe('given repository posts', () => {
 
     const creep = getPost('creep');
     expect(creep?.kind).toBe('sketch');
-    expect(creep?.title).toBe('Creep 👁👁');
+    expect(creep?.title).toBe('Creep');
     expect(creep?.publishedOn).toBe('2018-08-01T04:23:08.000Z');
     expect(creep?.updatedOn).toBe('2018-08-02T08:23:45.000Z');
-    expect(creep?.description).toBe('Mousedown to leer 😒');
+    expect(creep?.description).toBe('Mousedown to leer');
     expect(creep?.tags).toEqual([
       'eyes',
       'following',
