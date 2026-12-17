@@ -267,7 +267,7 @@ class GoodBurgerSketch {
     window.removeEventListener('touchend', this.onUp);
   };
 
-  draw = ({ ctx, bounds }: Canvas) => {
+  draw = ({ ctx, bounds, pointer }: Canvas) => {
     const gradient = ctx.createLinearGradient(0, 0, bounds.w, bounds.h);
     gradient.addColorStop(0, '#d4eef7');
     gradient.addColorStop(1, '#95e3e5');
@@ -278,21 +278,37 @@ class GoodBurgerSketch {
     for (const burger of this.burgers) burger.draw(ctx);
     for (const burst of this.bursts) burst.draw(ctx);
 
-    if (!this.dragging) return;
-    const radius = this.start.distance(this.aim) / 4;
-    ctx.strokeStyle = '#fff';
-    ctx.lineWidth = 2 * this.dpr;
-    ctx.beginPath();
-    ctx.moveTo(this.start.x, this.start.y);
-    ctx.lineTo(this.aim.x, this.aim.y);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(this.start.x, this.start.y, radius, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(this.aim.x, this.aim.y, 10 * this.dpr, 0, Math.PI * 2);
-    ctx.stroke();
+    if (this.dragging) {
+      const radius = this.start.distance(this.aim) / 4;
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = 2 * this.dpr;
+      ctx.beginPath();
+      ctx.moveTo(this.start.x, this.start.y);
+      ctx.lineTo(this.aim.x, this.aim.y);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(this.start.x, this.start.y, radius, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    this.drawPointer(ctx, pointer);
   };
+
+  drawPointer(ctx: CanvasRenderingContext2D, pointer: Canvas['pointer']) {
+    if (!pointer?.lastPosition) return;
+
+    ctx.beginPath();
+    ctx.arc(
+      pointer.position.x,
+      pointer.position.y,
+      10 * this.dpr,
+      0,
+      Math.PI * 2,
+    );
+    ctx.lineWidth = 2 * this.dpr;
+    ctx.strokeStyle = '#2a2d32';
+    ctx.stroke();
+  }
 
   update = ({ tick, bounds }: Canvas) => {
     if (!this.interacted && tick < 300 && tick % 30 === 0) this.launchDemo();

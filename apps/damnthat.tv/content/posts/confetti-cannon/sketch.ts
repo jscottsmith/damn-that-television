@@ -70,7 +70,7 @@ class ConfettiSketch {
     window.removeEventListener('touchmove', this.onTouchMove);
   };
 
-  draw = ({ ctx, bounds }: Canvas) => {
+  draw = ({ ctx, bounds, pointer }: Canvas) => {
     const gradient = ctx.createLinearGradient(0, 0, 0, bounds.h);
     gradient.addColorStop(0, '#9FF781');
     gradient.addColorStop(1, '#F3F781');
@@ -82,6 +82,7 @@ class ConfettiSketch {
       this.drawPower(ctx);
     }
     this.drawConfetti(ctx);
+    this.drawPointer(ctx, pointer);
   };
 
   update = (canvas: Canvas) => {
@@ -241,6 +242,22 @@ class ConfettiSketch {
     ctx.arc(this.origin.x, this.origin.y, radius, 0, Math.PI * 2);
     ctx.lineWidth = 2 * this.dpr;
     ctx.strokeStyle = '#333';
+    ctx.stroke();
+  }
+
+  drawPointer(ctx: CanvasRenderingContext2D, pointer: Canvas['pointer']) {
+    if (!pointer?.lastPosition) return;
+
+    ctx.beginPath();
+    ctx.arc(
+      pointer.position.x,
+      pointer.position.y,
+      15 * this.dpr,
+      0,
+      Math.PI * 2,
+    );
+    ctx.lineWidth = 2 * this.dpr;
+    ctx.strokeStyle = '#fff';
     ctx.stroke();
   }
 

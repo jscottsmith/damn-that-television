@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   ArrowsPointingInIcon,
   ArrowsPointingOutIcon,
@@ -44,19 +44,25 @@ const stageBackground: Record<string, string> = {
   waves: '#252f3d',
 };
 
-const stageClass =
-  'relative aspect-[16/10] w-full overflow-hidden rounded-lg bg-[#F4F3EE] my-8 xl:my-12 data-[fullscreen=true]:my-0 data-[fullscreen=true]:aspect-auto data-[fullscreen=true]:h-dvh data-[fullscreen=true]:rounded-none';
+const frameClass =
+  'relative aspect-[16/10] w-full overflow-hidden rounded-lg bg-[#F4F3EE] data-[fullscreen=true]:aspect-auto data-[fullscreen=true]:h-dvh data-[fullscreen=true]:rounded-none';
+
+function SketchBlock({ children }: { children: ReactNode }) {
+  return (
+    <div data-content-block="sketch" className="my-8 xl:my-12">
+      {children}
+    </div>
+  );
+}
 
 export function CandybarCanvas({ uid }: { uid: string }) {
   const createSketch = sketches[uid];
 
   if (!createSketch) {
     return (
-      <div
-        data-content-block="codepen"
-        data-state="missing"
-        className={stageClass}
-      />
+      <SketchBlock>
+        <div data-state="missing" className={frameClass} />
+      </SketchBlock>
     );
   }
 
@@ -64,6 +70,7 @@ export function CandybarCanvas({ uid }: { uid: string }) {
     <CandybarStage
       createSketch={createSketch}
       background={stageBackground[uid] ?? '#F4F3EE'}
+      hideCursor={uid !== 'asteroids'}
     />
   );
 }
@@ -71,9 +78,11 @@ export function CandybarCanvas({ uid }: { uid: string }) {
 function CandybarStage({
   createSketch,
   background,
+  hideCursor,
 }: {
   createSketch: CreateSketch;
   background: string;
+  hideCursor: boolean;
 }) {
   const frameRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -138,28 +147,34 @@ function CandybarStage({
   }
 
   return (
-    <div
-      ref={frameRef}
-      data-content-block="codepen"
-      data-fullscreen={isFullscreen ? true : undefined}
-      className={stageClass}
-      style={{ background }}
-    >
-      <div ref={containerRef} className="absolute inset-0 cursor-none">
-        <canvas ref={mergeRef(canvasRef, ref)} />
-      </div>
-      <Button
-        type="button"
-        variant="floating"
-        presentation="icon"
-        size="sm"
-        className="absolute top-3 right-3 z-10"
-        aria-pressed={isFullscreen}
-        aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
-        onClick={toggleFullscreen}
+    <SketchBlock>
+      <div
+        ref={frameRef}
+        data-fullscreen={isFullscreen ? true : undefined}
+        className={frameClass}
+        style={{ background }}
       >
-        {isFullscreen ? <ArrowsPointingInIcon /> : <ArrowsPointingOutIcon />}
-      </Button>
-    </div>
+        <div
+          ref={containerRef}
+          className={
+            hideCursor ? 'absolute inset-0 cursor-none' : 'absolute inset-0'
+          }
+        >
+          <canvas ref={mergeRef(canvasRef, ref)} />
+        </div>
+        <Button
+          type="button"
+          variant="floating"
+          presentation="icon"
+          size="sm"
+          className="absolute top-3 right-3 z-10"
+          aria-pressed={isFullscreen}
+          aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
+          onClick={toggleFullscreen}
+        >
+          {isFullscreen ? <ArrowsPointingInIcon /> : <ArrowsPointingOutIcon />}
+        </Button>
+      </div>
+    </SketchBlock>
   );
 }
