@@ -3,6 +3,7 @@ import { pageTitle } from '@/constants/app';
 import { getPosts } from '../../../lib/content/read';
 import type { ContentPost } from '../../../lib/content/types';
 import { PostCard } from './component/post-card';
+import { PostSheet } from './component/post-sheet';
 import { PostsHeader } from './component/posts-header';
 import { postsForListing, type PostSort } from './posts-query';
 
@@ -39,7 +40,7 @@ export default async function Page({
   const listing = postsForListing(getPosts(), query);
 
   return (
-    <>
+    <PostSheet>
       <PostsHeader
         kinds={listing.kinds}
         kind={listing.kind}
@@ -50,6 +51,6 @@ export default async function Page({
       ) : (
         <PostsIndex posts={listing.posts} sort={listing.sort} />
       )}
-    </>
+    </PostSheet>
   );
 }
