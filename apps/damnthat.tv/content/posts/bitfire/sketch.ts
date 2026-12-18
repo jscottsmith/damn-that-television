@@ -1,4 +1,5 @@
 import { type Canvas, utils } from '@gush/candybar';
+import type { SketchStage } from '../../../lib/content/sketch';
 
 const BACKGROUND = '#222';
 const FLAME_COLOR_DEPTH = 24;
@@ -210,6 +211,10 @@ class BitfireSketch {
     }
   }
 }
+
+export const stage = {
+  background: BACKGROUND,
+} satisfies SketchStage;
 
 export function createSketch() {
   return [new BitfireSketch()];

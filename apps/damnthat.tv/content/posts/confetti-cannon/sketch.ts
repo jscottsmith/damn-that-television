@@ -1,8 +1,11 @@
 import { type Canvas } from '@gush/candybar';
+import type { SketchStage } from '../../../lib/content/sketch';
 
 const DECAY = 4;
 const SPREAD = 60;
 const GRAVITY = 1200;
+const SKY = '#9FF781';
+const FIELD = '#F3F781';
 
 function lengthOf(x0: number, y0: number, x1: number, y1: number) {
   return Math.hypot(x1 - x0, y1 - y0);
@@ -72,8 +75,8 @@ class ConfettiSketch {
 
   draw = ({ ctx, bounds, pointer }: Canvas) => {
     const gradient = ctx.createLinearGradient(0, 0, 0, bounds.h);
-    gradient.addColorStop(0, '#9FF781');
-    gradient.addColorStop(1, '#F3F781');
+    gradient.addColorStop(0, SKY);
+    gradient.addColorStop(1, FIELD);
     ctx.fillStyle = gradient;
     ctx.fillRect(0, 0, bounds.w, bounds.h);
     this.drawTitle(ctx, bounds.w, bounds.h);
@@ -272,6 +275,10 @@ class ConfettiSketch {
     }
   }
 }
+
+export const stage = {
+  background: `linear-gradient(${SKY}, ${FIELD})`,
+} satisfies SketchStage;
 
 export function createSketch() {
   return [new ConfettiSketch()];

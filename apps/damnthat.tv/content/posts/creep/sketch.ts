@@ -1,4 +1,5 @@
 import { type Canvas } from '@gush/candybar';
+import type { SketchStage } from '../../../lib/content/sketch';
 
 const BACKGROUND = '#f5b8b5';
 
@@ -371,6 +372,10 @@ class CreepSketch {
     ];
   }
 }
+
+export const stage = {
+  background: BACKGROUND,
+} satisfies SketchStage;
 
 export function createSketch() {
   return [new CreepSketch()];

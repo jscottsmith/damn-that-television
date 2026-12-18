@@ -1,4 +1,5 @@
 import { type Canvas } from '@gush/candybar';
+import type { SketchStage } from '../../../lib/content/sketch';
 
 const BACKGROUND = '#19141b';
 const MOUSE_STRENGTH = 20;
@@ -323,6 +324,10 @@ class NeonOrbsSketch {
     });
   }
 }
+
+export const stage = {
+  background: BACKGROUND,
+} satisfies SketchStage;
 
 export function createSketch() {
   return [new NeonOrbsSketch()];

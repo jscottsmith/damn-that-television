@@ -7,6 +7,7 @@ import {
 } from '@workspace/ui/components/inline-player';
 import { resolveContentFileSrc } from '../files';
 import { readImageSize, resolveContentImageSrc } from '../images';
+import { loadSketch } from '../sketch';
 import { CodeBlock } from './code-block';
 import { Embed } from './embed';
 import { FileDownload } from './file-download';
@@ -52,9 +53,22 @@ export function createContentMdxComponents(input: {
     ...(input.prose === false ? {} : proseBlocks),
     Gallery,
     Swimlane,
-    CandybarCanvas: () => (
-      <CandybarCanvas uid={path.basename(input.directory)} />
-    ),
+    CandybarCanvas: async function ContentSketch() {
+      const uid = path.basename(input.directory);
+
+      try {
+        const sketch = await loadSketch(uid);
+        return (
+          <CandybarCanvas
+            uid={uid}
+            background={sketch.stage.background}
+            hideCursor={sketch.stage.hideCursor ?? true}
+          />
+        );
+      } catch {
+        return <CandybarCanvas uid={uid} />;
+      }
+    },
     FileDownload: (props: {
       src: string;
       title?: string;

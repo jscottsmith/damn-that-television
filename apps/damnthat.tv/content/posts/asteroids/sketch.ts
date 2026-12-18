@@ -1,4 +1,5 @@
 import { type Canvas as CandybarCanvas } from '@gush/candybar';
+import type { SketchStage } from '../../../lib/content/sketch';
 
 let DPR = 1;
 let GRID_CELL_SIZE = 80;
@@ -7,6 +8,7 @@ const ASTEROID_MAX_SIZE = 10;
 const ASTEROID_MIN_SIZE = 30;
 const ASTEROID_SPEED = 2;
 const DEMO = true;
+const BACKGROUND = '#183070';
 
 function context2d(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
   const context = canvas.getContext('2d');
@@ -301,7 +303,7 @@ class AsteroidsGame {
   drawBG() {
     const gradient = this.ctx.createLinearGradient(0, 0, 0, this.canvas.height);
     gradient.addColorStop(0, '#271232');
-    gradient.addColorStop(1, '#183070');
+    gradient.addColorStop(1, BACKGROUND);
     this.ctx.fillStyle = gradient;
     this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
   }
@@ -1066,6 +1068,11 @@ class AsteroidsSketch {
     this.game = new AsteroidsGame(canvas.canvas, canvas.dpr);
   }
 }
+
+export const stage = {
+  background: BACKGROUND,
+  hideCursor: false,
+} satisfies SketchStage;
 
 export function createSketch() {
   return [new AsteroidsSketch()];

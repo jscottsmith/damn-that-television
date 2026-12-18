@@ -9,6 +9,7 @@ import { Canvas } from '@gush/candybar';
 import { Button } from '@workspace/ui/components/button';
 import { useIntersectionObserver } from 'usehooks-ts';
 import { mergeRef } from 'helpers/merge-ref';
+import { loadSketch } from '../sketch';
 
 const frameClass =
   'relative aspect-[16/10] w-full overflow-hidden rounded-lg bg-[#F4F3EE] data-[fullscreen=true]:aspect-auto data-[fullscreen=true]:h-dvh data-[fullscreen=true]:rounded-none';
@@ -21,39 +22,16 @@ function SketchBlock({ children }: { children: ReactNode }) {
   );
 }
 
-type SketchModule = {
-  createSketch: () => object[];
-};
-
-const sketchLoaders: Record<string, () => Promise<SketchModule>> = {
-  asteroids: () => import('../../../content/posts/asteroids/sketch'),
-  bitfire: () => import('../../../content/posts/bitfire/sketch'),
-  'catch-these-hands': () =>
-    import('../../../content/posts/catch-these-hands/sketch'),
-  'confetti-cannon': () =>
-    import('../../../content/posts/confetti-cannon/sketch'),
-  creep: () => import('../../../content/posts/creep/sketch'),
-  'good-burger': () => import('../../../content/posts/good-burger/sketch'),
-  'neon-orbs': () => import('../../../content/posts/neon-orbs/sketch'),
-  'tube-dudes': () => import('../../../content/posts/tube-dudes/sketch'),
-  waves: () => import('../../../content/posts/waves/sketch'),
-};
-
-const stageBackground: Record<string, string> = {
-  asteroids: '#183070',
-  bitfire: '#222',
-  'catch-these-hands': '#EDF8FF',
-  'confetti-cannon': 'linear-gradient(#9FF781, #F3F781)',
-  creep: '#f5b8b5',
-  'good-burger': '#d4eef7',
-  'neon-orbs': '#19141b',
-  waves: '#252f3d',
-};
-
-export function CandybarCanvas({ uid }: { uid: string }) {
-  const loadSketch = sketchLoaders[uid];
-
-  if (!loadSketch) {
+export function CandybarCanvas({
+  uid,
+  background,
+  hideCursor = true,
+}: {
+  uid: string;
+  background?: string;
+  hideCursor?: boolean;
+}) {
+  if (!background) {
     return (
       <SketchBlock>
         <div data-state="missing" className={frameClass} />
@@ -62,20 +40,16 @@ export function CandybarCanvas({ uid }: { uid: string }) {
   }
 
   return (
-    <CandybarStage
-      loadSketch={loadSketch}
-      background={stageBackground[uid] ?? '#F4F3EE'}
-      hideCursor={uid !== 'asteroids'}
-    />
+    <CandybarStage uid={uid} background={background} hideCursor={hideCursor} />
   );
 }
 
 function CandybarStage({
-  loadSketch,
+  uid,
   background,
   hideCursor,
 }: {
-  loadSketch: () => Promise<SketchModule>;
+  uid: string;
   background: string;
   hideCursor: boolean;
 }) {
@@ -96,7 +70,7 @@ function CandybarStage({
     let cancelled = false;
     let instance: Canvas | null = null;
 
-    void loadSketch()
+    void loadSketch(uid)
       .then((sketch) => {
         if (cancelled) return;
 
@@ -122,7 +96,7 @@ function CandybarStage({
       instance?.destroy();
       canvas.current = null;
     };
-  }, [loadSketch]);
+  }, [uid]);
 
   useEffect(() => {
     const instance = canvas.current;
