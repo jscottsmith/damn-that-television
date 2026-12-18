@@ -96,13 +96,7 @@ describe('given repository posts', () => {
     expect(tubeDudes?.description).toBe(
       'Interactive tubular dudes, aka wacky inflatable flailing arm guys',
     );
-    expect(tubeDudes?.tags).toEqual([
-      'canvas',
-      'tube dudes',
-      'wacky inflatable',
-      'flailing arms',
-      'sky dancers',
-    ]);
+    expect(tubeDudes?.tags).toEqual(['canvas', 'springs']);
     expect(tubeDudes?.body).toContain(
       'https://codepen.io/jscottsmith/pen/yEMeaa',
     );
@@ -111,13 +105,7 @@ describe('given repository posts', () => {
     expect(neonOrbs?.kind).toBe('sketch');
     expect(neonOrbs?.publishedOn).toBe('2019-07-24T03:48:56.000Z');
     expect(neonOrbs?.updatedOn).toBe('2025-10-10T05:20:51.164Z');
-    expect(neonOrbs?.tags).toEqual([
-      'canvas',
-      'curve',
-      'lerp',
-      'quadratic',
-      'react',
-    ]);
+    expect(neonOrbs?.tags).toEqual(['canvas', 'curve', 'quadratic']);
     expect(neonOrbs?.body).toContain(
       'https://codepen.io/jscottsmith/pen/KOzgOK',
     );
@@ -127,7 +115,9 @@ describe('given repository posts', () => {
     expect(bitfire?.title).toBe('Bitfire');
     expect(bitfire?.publishedOn).toBe('2018-12-31T19:12:45.000Z');
     expect(bitfire?.updatedOn).toBe('2019-01-02T03:35:10.000Z');
-    expect(bitfire?.description).toBe('mouse/touch to control the fire');
+    expect(bitfire?.description).toBe(
+      'An interactive fire effect inspired by the original Doom game.',
+    );
     expect(bitfire?.tags).toEqual(['fire', 'pixel', 'doom', 'canvas']);
     expect(bitfire?.body).toContain(
       'https://codepen.io/jscottsmith/pen/dwZjWK',
@@ -137,7 +127,7 @@ describe('given repository posts', () => {
     expect(asteroids?.kind).toBe('sketch');
     expect(asteroids?.publishedOn).toBe('2016-08-16T20:18:44.000Z');
     expect(asteroids?.updatedOn).toBe('2025-10-10T05:26:38.959Z');
-    expect(asteroids?.description).toContain('broad phase collision');
+    expect(asteroids?.description).toContain('Broad phase collision');
     expect(asteroids?.tags).toEqual([
       'asteroids',
       'broad phase',
@@ -153,7 +143,9 @@ describe('given repository posts', () => {
     expect(waves?.kind).toBe('sketch');
     expect(waves?.publishedOn).toBe('2018-05-18T07:31:30.000Z');
     expect(waves?.updatedOn).toBe('2025-10-10T05:46:27.604Z');
-    expect(waves?.description).toBe('spring waves');
+    expect(waves?.description).toBe(
+      'A layering of fluid like waves that respond to the cursor.',
+    );
     expect(waves?.tags).toEqual([
       'canvas',
       'springs',
@@ -168,14 +160,10 @@ describe('given repository posts', () => {
     expect(hands?.title).toBe('Catch these hands');
     expect(hands?.publishedOn).toBe('2018-07-28T19:13:38.000Z');
     expect(hands?.updatedOn).toBe('2025-10-10T05:48:18.571Z');
-    expect(hands?.description).toBe('Mouseover to interact.');
-    expect(hands?.tags).toEqual([
-      'hello-world',
-      'canvas',
-      'verlet',
-      'wave',
-      'catch these hands',
-    ]);
+    expect(hands?.description).toBe(
+      'Waving fluid arms that you can push around the screen.',
+    );
+    expect(hands?.tags).toEqual(['canvas', 'verlet', 'waves']);
     expect(hands?.body).toContain('https://codepen.io/jscottsmith/pen/MBOobz');
 
     const confetti = getPost('confetti-cannon');
@@ -183,13 +171,7 @@ describe('given repository posts', () => {
     expect(confetti?.publishedOn).toBe('2016-06-24T06:49:40.000Z');
     expect(confetti?.updatedOn).toBe('2016-07-08T05:14:44.000Z');
     expect(confetti?.description).toContain('Click, drag & release');
-    expect(confetti?.tags).toEqual([
-      'gsap',
-      'physics2d',
-      'tweenlite',
-      'canvas',
-      'confetti',
-    ]);
+    expect(confetti?.tags).toEqual(['canvas', 'confetti']);
     expect(confetti?.body).toContain(
       'https://codepen.io/jscottsmith/pen/VjPaLO',
     );
@@ -199,27 +181,19 @@ describe('given repository posts', () => {
     expect(creep?.title).toBe('Creep');
     expect(creep?.publishedOn).toBe('2018-08-01T04:23:08.000Z');
     expect(creep?.updatedOn).toBe('2018-08-02T08:23:45.000Z');
-    expect(creep?.description).toBe('Mousedown to leer');
-    expect(creep?.tags).toEqual([
-      'eyes',
-      'following',
-      'canvas',
-      'looking',
-      'creep',
-    ]);
+    expect(creep?.description).toBe(
+      'Eyes that follow the pointer, mousedown to leer.',
+    );
+    expect(creep?.tags).toEqual(['canvas', 'creep']);
     expect(creep?.body).toContain('https://codepen.io/jscottsmith/pen/QBQXEd');
 
     const burger = getPost('good-burger');
     expect(burger?.kind).toBe('sketch');
     expect(burger?.publishedOn).toBe('2018-03-21T16:17:13.000Z');
     expect(burger?.updatedOn).toBe('2018-03-26T05:14:57.000Z');
-    expect(burger?.description).toContain('Click, drag, release');
-    expect(burger?.tags).toEqual([
-      'codepenchallenge',
-      'good burger',
-      'canvas',
-      'sliders',
-    ]);
+    expect(burger?.title).toBe('Burger Sliders');
+    expect(burger?.description).toContain('Click and drag');
+    expect(burger?.tags).toEqual(['canvas', 'sliders']);
     expect(burger?.body).toContain('https://codepen.io/jscottsmith/pen/EEmawe');
   });
 });
