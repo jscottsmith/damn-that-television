@@ -1,11 +1,9 @@
 'use client';
 import clsx from 'clsx';
-import { ReactNode, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { XMarkIcon } from '@heroicons/react/24/outline';
 import { useBoundingClientRect } from 'hooks/use-client-bounding-rect';
-import { Card } from '../card';
-import { surfaceVariants } from '@workspace/ui/components/surface';
 import { cn } from '@workspace/ui/lib/utils';
 import { useToggleSessionStorage } from 'hooks/use-toggle-session-storage';
 
@@ -44,11 +42,10 @@ export const Marquee = (props: MarqueeProps) => {
           animate={{ height: 36, opacity: 1 }}
           className="relative overflow-x-hidden"
         >
-          <Card
+          <div
             key={list.length}
             className={cn(
-              surfaceVariants({ variant: 'card' }),
-              'font-futura flex w-full items-center text-lg font-bold uppercase italic',
+              'bg-foreground text-background font-futura flex h-full w-full items-center text-lg font-bold uppercase italic',
               props.className,
             )}
           >
@@ -80,15 +77,12 @@ export const Marquee = (props: MarqueeProps) => {
             ))}
             <button
               type="button"
-              className={cn(
-                surfaceVariants({ variant: 'card' }),
-                'absolute top-1/2 right-2 z-10 block -translate-y-1/2',
-              )}
+              className="bg-background text-foreground absolute top-1/2 right-2 z-10 block -translate-y-1/2"
               onClick={() => toggle.toggle()}
             >
               <XMarkIcon className="h-4 w-4" />
             </button>
-          </Card>
+          </div>
         </motion.div>
       )}
     </AnimatePresence>
