@@ -1,4 +1,5 @@
 import { type Canvas } from '@gush/candybar';
+import type { SketchStage } from '../../../lib/content/sketch';
 import handAsset from './hand.svg';
 
 const BACKGROUND = '#EDF8FF';
@@ -379,6 +380,10 @@ class HandsSketch {
     ];
   }
 }
+
+export const stage = {
+  background: BACKGROUND,
+} satisfies SketchStage;
 
 export function createSketch() {
   return [new HandsSketch()];

@@ -1,4 +1,5 @@
 import { type Canvas, type Pointer } from '@gush/candybar';
+import type { SketchStage } from '../../../lib/content/sketch';
 
 const BACKGROUND = '#252f3d';
 const COLORS = [
@@ -339,6 +340,10 @@ class WavesSketch {
     ];
   }
 }
+
+export const stage = {
+  background: BACKGROUND,
+} satisfies SketchStage;
 
 export function createSketch() {
   return [new WavesSketch()];

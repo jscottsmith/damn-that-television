@@ -5,6 +5,7 @@ import {
   type Pointer,
   Spring,
 } from '@gush/candybar';
+import type { SketchStage } from '../../../lib/content/sketch';
 
 const MOUSE_STRENGTH = 0.7;
 const MOUSE_RADIUS = 100;
@@ -892,6 +893,10 @@ class TubeDudesSketch extends Entity {
     this.cursor = new Cursor(color.cursor, 10 * dpr, 2 * dpr);
   }
 }
+
+export const stage = {
+  background: color.bg,
+} satisfies SketchStage;
 
 export function createSketch() {
   return [new TubeDudesSketch()];

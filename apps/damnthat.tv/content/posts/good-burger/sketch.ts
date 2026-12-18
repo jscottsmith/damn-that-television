@@ -1,5 +1,8 @@
 import { type Canvas } from '@gush/candybar';
+import type { SketchStage } from '../../../lib/content/sketch';
 import burgerAsset from './hamburger.png';
+
+const BACKGROUND = '#d4eef7';
 
 type Bounds = { x: number; y: number; width: number; height: number };
 
@@ -222,7 +225,7 @@ class GoodBurgerSketch {
 
   draw = ({ ctx, bounds, pointer }: Canvas) => {
     const gradient = ctx.createLinearGradient(0, 0, bounds.w, bounds.h);
-    gradient.addColorStop(0, '#d4eef7');
+    gradient.addColorStop(0, BACKGROUND);
     gradient.addColorStop(1, '#95e3e5');
     ctx.fillStyle = gradient;
     ctx.fillRect(0, 0, bounds.w, bounds.h);
@@ -390,6 +393,10 @@ class GoodBurgerSketch {
     this.bursts = [];
   }
 }
+
+export const stage = {
+  background: BACKGROUND,
+} satisfies SketchStage;
 
 export function createSketch() {
   return [new GoodBurgerSketch()];
