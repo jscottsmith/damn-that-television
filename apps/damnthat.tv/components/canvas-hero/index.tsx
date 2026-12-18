@@ -11,38 +11,37 @@ export const CanvasHero = (props: { entities: any[] }) => {
 
   const { ref, isIntersecting } = useIntersectionObserver();
 
-  // Start and stop the canvas when the component is intersected or not
+  // Pause the canvas while it is offscreen. On mount this runs before the
+  // canvas exists, so a missing instance is a no-op.
   useEffect(() => {
-    if (isIntersecting && canvas.current?.paused) {
-      canvas.current?.start();
-    }
-    if (!isIntersecting && !canvas.current?.paused) {
-      canvas.current?.stop();
-    }
+    const instance = canvas.current;
+    if (!instance) return;
+
+    if (isIntersecting && instance.paused) instance.start();
+    if (!isIntersecting && !instance.paused) instance.stop();
   }, [isIntersecting]);
 
-  // Create the canvas when the component is mounted
+  // Strict Mode runs this effect, cleans it up, then runs it again. Drop the
+  // instance on cleanup so the second run still listens for resize.
   useEffect(() => {
-    if (canvas.current) {
-      return;
-    }
+    const canvasEl = canvasRef.current;
+    const containerEl = containerRef.current;
+    if (!canvasEl || !containerEl) return;
 
-    if (!canvasRef.current || !containerRef.current) {
-      return;
-    }
-
-    canvas.current = new Canvas({
+    const instance = new Canvas({
       dpr: Math.min(window.devicePixelRatio, 2),
-      canvas: canvasRef.current,
-      container: containerRef.current,
+      canvas: canvasEl,
+      container: containerEl,
       hasPointer: true,
       pauseInBackground: true,
       entities: [...entitiesRef.current],
     });
+    canvas.current = instance;
 
     return () => {
-      if (canvas.current) {
-        (canvas.current as Canvas).destroy();
+      instance.destroy();
+      if (canvas.current === instance) {
+        canvas.current = null;
       }
     };
   }, []);
