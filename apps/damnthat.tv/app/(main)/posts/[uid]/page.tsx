@@ -1,8 +1,5 @@
-import { ArrowLeftIcon } from '@heroicons/react/24/outline';
-import { buttonVariants } from '@workspace/ui/components/button';
 import { Prose } from '@workspace/ui/components/typography/prose';
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ContentImage } from '@/components/content-image';
 import { pageTitle } from '@/constants/app';
@@ -16,6 +13,7 @@ import {
 import { getPost, getPosts } from '../../../../lib/content/read';
 import { renderContentMdx } from '../../../../lib/content/render';
 import type { ContentPost } from '../../../../lib/content/types';
+import { PostBackLink } from './back-link';
 
 interface PageProps {
   params: Promise<{ uid: string }>;
@@ -91,10 +89,7 @@ export async function PostArticle({ post }: { post: ContentPost }) {
   return (
     <>
       <nav className="sticky top-2 z-40 mb-3 w-fit md:mb-6 xl:mb-8">
-        <Link href="/posts" className={buttonVariants({ variant: 'floating' })}>
-          <ArrowLeftIcon />
-          Back
-        </Link>
+        <PostBackLink />
       </nav>
       <header className="mb-8 xl:mb-12">
         {post.hero && post.kind !== 'sketch' ? (

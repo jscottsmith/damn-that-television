@@ -7,7 +7,7 @@ import { cn } from '@workspace/ui/lib/utils';
 import { CardPadding } from './card';
 import { SlotComponentProps } from './slot';
 import { AnimatePresence } from 'motion/react';
-import { AnimateHeight, AnimateFlipDown } from './animations/animate-height';
+import { AnimateFlipDown, AnimateSize } from './animations/animate-size';
 
 type DismissibleBannerState = {
   dismiss: () => void;
@@ -67,7 +67,7 @@ export function DismissibleBanner({
   return (
     <AnimatePresence initial={false}>
       {!isDismissed && (
-        <AnimateHeight key="height">
+        <AnimateSize key="height" axis="height" className="overflow-hidden">
           <AnimateFlipDown key="flip">
             <CardPadding
               className={cn(
@@ -87,7 +87,7 @@ export function DismissibleBanner({
               {renderChildren()}
             </CardPadding>
           </AnimateFlipDown>
-        </AnimateHeight>
+        </AnimateSize>
       )}
     </AnimatePresence>
   );
