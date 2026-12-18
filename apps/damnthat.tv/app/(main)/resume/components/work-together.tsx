@@ -12,7 +12,7 @@ import { CTAButton } from '@workspace/ui/components/cta-button';
 import { Prose } from '@workspace/ui/components/typography/prose';
 import { DismissibleBanner } from '@/components/dismissible-banner';
 import { AnimatePresence } from 'motion/react';
-import { AnimateHeight } from '@/components/animations/animate-height';
+import { AnimateSize } from '@/components/animations/animate-size';
 import { Button } from '@workspace/ui/components/button';
 
 export const WORK_TOGETHER_ID = 'work-together';
@@ -57,7 +57,11 @@ const WorkTogetherMessage = ({
       </div>
       <AnimatePresence initial={false}>
         {showInterest.isInterested && (
-          <AnimateHeight key="interested">
+          <AnimateSize
+            key="interested"
+            axis="height"
+            className="overflow-hidden"
+          >
             <div className="mt-6 w-full text-center">
               <Prose className={clsx('mx-auto max-w-md')}>{children}</Prose>
               <div className="my-6 flex justify-center">
@@ -69,10 +73,14 @@ const WorkTogetherMessage = ({
               </div>
               <Prose className="text-xs">{note ? <p>{note}</p> : null}</Prose>
             </div>
-          </AnimateHeight>
+          </AnimateSize>
         )}
         {showInterest.isNotInterested && (
-          <AnimateHeight key="not-interested">
+          <AnimateSize
+            key="not-interested"
+            axis="height"
+            className="overflow-hidden"
+          >
             <div className="mt-6 w-full text-center">
               <Prose className={clsx('mx-auto max-w-md')}>
                 <p className="text-muted-foreground">{declined}</p>
@@ -93,7 +101,7 @@ const WorkTogetherMessage = ({
                 </Button>
               </div>
             </div>
-          </AnimateHeight>
+          </AnimateSize>
         )}
       </AnimatePresence>
     </section>
