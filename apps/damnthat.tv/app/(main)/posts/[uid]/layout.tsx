@@ -1,22 +1,32 @@
-import type { ReactNode } from 'react';
+import { Suspense, type ReactNode } from 'react';
 import { getPosts } from '../../../../lib/content/read';
 import { AdjacentPostsReveal } from '../component/adjacent-posts-reveal';
 import { PostSheet } from '../component/post-sheet';
 import { adjacentPostsByPublishedDate } from '../posts-query';
 
-export async function PostDetailFrame({
+async function AdjacentPosts({ uid }: { uid: string }) {
+  const { previous, next } = adjacentPostsByPublishedDate(getPosts(), uid);
+
+  if (!previous && !next) {
+    return null;
+  }
+
+  return <AdjacentPostsReveal previous={previous} next={next} />;
+}
+
+export function PostDetailFrame({
   uid,
   children,
 }: {
   uid: string;
   children: ReactNode;
 }) {
-  const { previous, next } = adjacentPostsByPublishedDate(getPosts(), uid);
-
   return (
     <div className="relative">
       <PostSheet className="relative z-1">{children}</PostSheet>
-      {previous || next ? await AdjacentPostsReveal({ previous, next }) : null}
+      <Suspense fallback={null}>
+        <AdjacentPosts uid={uid} />
+      </Suspense>
     </div>
   );
 }
