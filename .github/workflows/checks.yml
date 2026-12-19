@@ -1,4 +1,4 @@
-name: Lint
+name: Checks
 
 on:
   push:
@@ -6,12 +6,12 @@ on:
   pull_request:
 
 concurrency:
-  group: lint-${{ github.workflow }}-${{ github.ref }}
+  group: checks-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  lint:
-    name: oxlint
+  checks:
+    name: lint, format, knip
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -36,3 +36,6 @@ jobs:
 
       - name: Format
         run: pnpm format:check
+
+      - name: Knip
+        run: pnpm exec knip
