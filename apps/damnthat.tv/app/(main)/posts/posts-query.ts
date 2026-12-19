@@ -79,7 +79,7 @@ export function formatPublishedOn(value: string): string | null {
   return publishedDateFormat.format(new Date(time));
 }
 
-export function postKinds(posts: ContentPost[]): string[] {
+export function postKinds(posts: { kind: string }[]): string[] {
   return Array.from(new Set(posts.map((post) => post.kind))).sort((a, b) => {
     const aIndex = KIND_ORDER.indexOf(a);
     const bIndex = KIND_ORDER.indexOf(b);
@@ -106,7 +106,10 @@ function publishedTime(value: string): number {
   return Number.isNaN(time) ? 0 : time;
 }
 
-function sortPosts(posts: ContentPost[], sort: PostSort): ContentPost[] {
+function sortPosts<T extends Pick<ContentPost, 'title' | 'publishedOn'>>(
+  posts: T[],
+  sort: PostSort,
+): T[] {
   const sorted = [...posts];
 
   if (sort === 'title' || sort === 'title-desc') {
@@ -158,11 +161,13 @@ export function adjacentPostsByPublishedDate(
   return { previous, next };
 }
 
-export function postsForListing(
-  posts: ContentPost[],
+export function postsForListing<
+  T extends Pick<ContentPost, 'kind' | 'title' | 'publishedOn'>,
+>(
+  posts: T[],
   query: { kind?: string | null; sort?: string | null },
 ): {
-  posts: ContentPost[];
+  posts: T[];
   kinds: string[];
   kind: string | null;
   sort: PostSort;

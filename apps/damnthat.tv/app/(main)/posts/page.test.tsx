@@ -38,6 +38,8 @@ describe('given /posts', () => {
   test('then the page uses the reader and production omits drafts', async () => {
     const pageSource = readFileSync(path.join(__dirname, 'page.tsx'), 'utf8');
     expect(pageSource).toContain('getPosts()');
+    expect(pageSource).not.toContain('force-dynamic');
+    expect(pageSource).not.toContain('searchParams');
     expect(pageSource).not.toContain(removedClient);
 
     setNodeEnv('production');

@@ -1,13 +1,16 @@
 import type { Metadata } from 'next';
+import { Suspense } from 'react';
 import { pageTitle } from '@/constants/app';
 import { getPosts } from '../../../lib/content/read';
 import type { ContentPost } from '../../../lib/content/types';
 import { PostCard } from './component/post-card';
+import {
+  PostsListing,
+  PostsListingFrame,
+  type PostsListingItem,
+} from './component/posts-listing';
 import { PostSheet } from './component/post-sheet';
-import { PostsHeader } from './component/posts-header';
-import { postsForListing, type PostSort } from './posts-query';
-
-export const dynamic = 'force-dynamic';
+import { postKinds, postsForListing, type PostSort } from './posts-query';
 
 export const metadata: Metadata = {
   title: pageTitle('Projects, Articles & More'),
@@ -31,26 +34,37 @@ export function PostsIndex({
   );
 }
 
-export default async function Page({
-  searchParams,
-}: {
-  searchParams: Promise<{ kind?: string; sort?: string }>;
-}) {
-  const query = await searchParams;
-  const listing = postsForListing(getPosts(), query);
+async function listingItems(posts: ContentPost[]): Promise<PostsListingItem[]> {
+  return Promise.all(
+    posts.map(async (post) => ({
+      uid: post.uid,
+      kind: post.kind,
+      title: post.title,
+      publishedOn: post.publishedOn,
+      card: await PostCard({ post }),
+    })),
+  );
+}
+
+export default async function Page() {
+  const posts = getPosts();
+  const items = await listingItems(posts);
+  const listing = postsForListing(items, {});
 
   return (
     <PostSheet>
-      <PostsHeader
-        kinds={listing.kinds}
-        kind={listing.kind}
-        sort={listing.sort}
-      />
-      {listing.posts.length === 0 ? (
-        <p className="text-muted-foreground text-sm">No posts in this kind.</p>
-      ) : (
-        <PostsIndex posts={listing.posts} sort={listing.sort} />
-      )}
+      <Suspense
+        fallback={
+          <PostsListingFrame
+            kinds={listing.kinds}
+            kind={listing.kind}
+            sort={listing.sort}
+            items={listing.posts}
+          />
+        }
+      >
+        <PostsListing items={items} kinds={postKinds(posts)} />
+      </Suspense>
     </PostSheet>
   );
 }
