@@ -1,8 +1,9 @@
 import {
   Children,
-  createElement,
+  Fragment,
+  cloneElement,
   isValidElement,
-  type HTMLAttributes,
+  type ReactElement,
   type ReactNode,
 } from 'react';
 import { cn } from '@workspace/ui/lib/utils';
@@ -10,72 +11,98 @@ import { Prose } from '@workspace/ui/components/typography/prose';
 
 const proseClass = 'prose xl:prose-lg mx-auto';
 
-const proseBlockTags = new WeakMap<
-  (props: HTMLAttributes<HTMLElement>) => ReactNode,
-  string
->();
+const proseTags = new Set([
+  'p',
+  'h1',
+  'h2',
+  'h3',
+  'h4',
+  'h5',
+  'h6',
+  'ul',
+  'ol',
+  'blockquote',
+]);
 
-function block(
-  tag:
-    | 'p'
-    | 'h1'
-    | 'h2'
-    | 'h3'
-    | 'h4'
-    | 'h5'
-    | 'h6'
-    | 'ul'
-    | 'ol'
-    | 'blockquote',
-) {
-  function ProseBlock(props: HTMLAttributes<HTMLElement>) {
-    return (
-      <Prose className={proseClass} data-content-prose="">
-        {createElement(tag, props)}
-      </Prose>
-    );
-  }
+function flatten(children: ReactNode): ReactNode[] {
+  const items: ReactNode[] = [];
 
-  proseBlockTags.set(ProseBlock, tag);
-  return ProseBlock;
+  Children.forEach(children, (child) => {
+    if (child == null || typeof child === 'boolean') {
+      return;
+    }
+
+    if (
+      isValidElement<{ children?: ReactNode }>(child) &&
+      child.type === Fragment
+    ) {
+      items.push(...flatten(child.props.children));
+      return;
+    }
+
+    items.push(child);
+  });
+
+  return items;
 }
 
-function unwrapProseChildren(children: ReactNode, className?: string) {
-  return Children.map(children, (child) => {
-    if (!isValidElement(child) || typeof child.type !== 'function') {
-      return child;
+function isProseNode(node: ReactNode) {
+  if (typeof node === 'string' || typeof node === 'number') {
+    return true;
+  }
+
+  return (
+    isValidElement(node) &&
+    typeof node.type === 'string' &&
+    proseTags.has(node.type)
+  );
+}
+
+export function ContentBody({ children }: { children?: ReactNode }) {
+  const nodes = flatten(children);
+  const output: ReactNode[] = [];
+  let run: ReactNode[] = [];
+
+  function flush() {
+    if (run.length === 0) {
+      return;
     }
 
-    const tag = proseBlockTags.get(
-      child.type as (props: HTMLAttributes<HTMLElement>) => ReactNode,
+    output.push(
+      <Prose key={`prose-${output.length}`} className={proseClass}>
+        {run}
+      </Prose>,
     );
-    if (!tag) {
+    run = [];
+  }
+
+  for (const node of nodes) {
+    if (typeof node === 'string' && node.trim() === '') {
+      continue;
+    }
+
+    if (isProseNode(node)) {
+      run.push(node);
+      continue;
+    }
+
+    flush();
+    output.push(node);
+  }
+
+  flush();
+
+  return <>{output}</>;
+}
+
+export function plainCaptionChildren(children: ReactNode) {
+  return Children.map(children, (child) => {
+    if (!isValidElement<{ className?: string }>(child) || child.type !== 'p') {
       return child;
     }
 
-    const props = child.props as HTMLAttributes<HTMLElement>;
-    return createElement(tag, {
-      ...props,
-      className: cn(className, props.className),
+    return cloneElement(child as ReactElement<{ className?: string }>, {
+      className: cn('m-0', child.props.className),
     });
   });
 }
-
-function plainCaptionChildren(children: ReactNode) {
-  return unwrapProseChildren(children, 'm-0');
-}
-
-export { plainCaptionChildren, unwrapProseChildren };
-
-export const proseBlocks = {
-  p: block('p'),
-  h1: block('h1'),
-  h2: block('h2'),
-  h3: block('h3'),
-  h4: block('h4'),
-  h5: block('h5'),
-  h6: block('h6'),
-  ul: block('ul'),
-  ol: block('ol'),
-  blockquote: block('blockquote'),
-};

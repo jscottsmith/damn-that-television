@@ -23,7 +23,7 @@ import { FileDownload } from './file-download';
 import { Grid } from './grid';
 import { MarkdownPre } from './markdown-code';
 import { Media } from './media';
-import { plainCaptionChildren, proseBlocks } from './prose-blocks';
+import { ContentBody, plainCaptionChildren } from './prose-blocks';
 import { Swimlane } from './swimlane';
 import { Feature, FeatureDescription } from './feature';
 
@@ -53,20 +53,19 @@ function publicOrRemoteSrc(src: string): string {
     return src;
   }
 
-  throw new Error(`Video src must be a public or remote URL: ${src}`);
+  throw new Error(`InlinePlayer src must be a public or remote URL: ${src}`);
 }
 
 export function createContentMdxComponents(input: {
   contentRoot: string;
   directory: string;
-  prose?: boolean;
 }) {
   function resolve(src: string) {
     return resolveContentImageSrc(input.contentRoot, input.directory, src);
   }
 
   return {
-    ...(input.prose === false ? {} : proseBlocks),
+    ContentBody,
     Grid,
     Carousel,
     Swimlane,
@@ -110,7 +109,7 @@ export function createContentMdxComponents(input: {
     ),
     // Clips are static files. React's experimental media `src` also allows
     // Blob, MediaSource, and MediaStream, which a public URL cannot take.
-    Video: ({
+    InlinePlayer: ({
       src,
       poster,
       ...props
@@ -120,12 +119,11 @@ export function createContentMdxComponents(input: {
       }
 
       return (
-        <SectionSpacing asChild marginY={false} marginT>
+        <SectionSpacing asChild marginY>
           <InlinePlayer
             {...props}
             src={publicOrRemoteSrc(src)}
             poster={poster ? resolve(poster) : undefined}
-            className={cn('mb-4', props.className)}
           />
         </SectionSpacing>
       );

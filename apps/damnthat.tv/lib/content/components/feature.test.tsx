@@ -20,34 +20,28 @@ describe('given a feature layout', () => {
     Figure,
     FigureCaption,
     FigureMedia,
-    Video,
-    h2,
+    InlinePlayer,
     img,
-    p,
   } = createContentMdxComponents({
     contentRoot: root,
     directory,
   });
-
-  if (!h2 || !p) {
-    throw new Error('prose blocks are required');
-  }
 
   test('then a clip stays beside captioned images', async () => {
     await renderServer(
       createElement(
         Feature,
         null,
-        createElement(Video, {
+        createElement(InlinePlayer, {
           src: '/static/posts/lifes-good-when-you-play-more/ear-buds-car-1080p.mp4',
           label: 'H3 earbuds and the remote-control car',
         }),
         createElement(
           FeatureDescription,
           null,
-          createElement(h2, null, 'H3 earbuds'),
+          createElement('h2', null, 'H3 earbuds'),
           createElement(
-            p,
+            'p',
             null,
             'They plug into the car and carry it from the beach to a volcano and a star field.',
           ),
@@ -99,7 +93,6 @@ describe('given a feature layout', () => {
     expect(
       description?.querySelector('[data-slot="prose"]')?.className,
     ).toContain('prose-sm');
-    expect(description?.querySelector('[data-content-prose]')).toBeNull();
     expect(description?.querySelector('h2')).toHaveTextContent('H3 earbuds');
     expect(
       screen.getByText(
@@ -123,7 +116,7 @@ describe('given a feature layout', () => {
         FigureCaption,
         null,
         createElement(
-          p,
+          'p',
           null,
           'The car rests on the sand beside a beach umbrella.',
         ),

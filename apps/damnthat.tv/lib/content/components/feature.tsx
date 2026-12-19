@@ -2,14 +2,11 @@ import { Children, isValidElement, type ReactNode } from 'react';
 import { SectionSpacing } from '@/components/section-spacing';
 import { Prose } from '@workspace/ui/components/typography/prose';
 import { Swimlane } from '@workspace/ui/components/swimlane';
-import { unwrapProseChildren } from './prose-blocks';
 
 export function FeatureDescription({ children }: { children?: ReactNode }) {
   return (
     <div data-slot="feature-description" className="mt-2">
-      <Prose className="prose-sm max-w-none">
-        {unwrapProseChildren(children)}
-      </Prose>
+      <Prose className="prose-sm max-w-none">{children}</Prose>
     </div>
   );
 }
