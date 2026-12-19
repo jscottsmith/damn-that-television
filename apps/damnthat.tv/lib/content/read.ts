@@ -1,5 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { cache } from 'react';
 import matter from 'gray-matter';
 import {
   contentImageDimensions,
@@ -138,12 +139,16 @@ function readPosts(options?: ContentRootOptions): ContentPost[] {
     .map((filePath) => readPost(filePath, root));
 }
 
-export function getHomepage(options?: ContentRootOptions): HomepageDocument {
-  const filePath = path.join(contentRoot(options), 'homepage.md');
+const loadHomepage = cache((root: string): HomepageDocument => {
+  const filePath = path.join(root, 'homepage.md');
   const source = readFileSync(filePath, 'utf8');
   const { content } = matter(source);
 
   return { body: content.trim() };
+});
+
+export function getHomepage(options?: ContentRootOptions): HomepageDocument {
+  return loadHomepage(contentRoot(options));
 }
 
 function asString(value: unknown): string | undefined {
@@ -291,8 +296,7 @@ function readJobs(resumeDirectory: string, root: string): ResumeJob[] {
     );
 }
 
-export function getResume(options?: ContentRootOptions): ResumeDocument {
-  const root = contentRoot(options);
+const loadResume = cache((root: string): ResumeDocument => {
   const filePath = path.join(root, 'resume', 'index.mdx');
   const source = readFileSync(filePath, 'utf8');
   const { data, content } = matter(source);
@@ -313,29 +317,27 @@ export function getResume(options?: ContentRootOptions): ResumeDocument {
     body: content.trim(),
     directory,
   };
+});
+
+export function getResume(options?: ContentRootOptions): ResumeDocument {
+  return loadResume(contentRoot(options));
 }
 
-export function getPosts(options?: ContentRootOptions): ContentPost[] {
-  return readPosts(options)
-    .filter((post) => includeDrafts() || !post.draft)
+const loadPosts = cache((root: string, drafts: boolean): ContentPost[] => {
+  return readPosts({ root })
+    .filter((post) => drafts || !post.draft)
     .sort(
       (a, b) => publishedTime(b.publishedOn) - publishedTime(a.publishedOn),
     );
+});
+
+export function getPosts(options?: ContentRootOptions): ContentPost[] {
+  return loadPosts(contentRoot(options), includeDrafts());
 }
 
 export function getPost(
   uid: string,
   options?: ContentRootOptions,
 ): ContentPost | null {
-  const post = readPosts(options).find((entry) => entry.uid === uid) ?? null;
-
-  if (!post) {
-    return null;
-  }
-
-  if (post.draft && !includeDrafts()) {
-    return null;
-  }
-
-  return post;
+  return getPosts(options).find((entry) => entry.uid === uid) ?? null;
 }

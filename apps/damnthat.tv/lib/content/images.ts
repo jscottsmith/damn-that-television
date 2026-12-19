@@ -1,4 +1,11 @@
-import { existsSync, readFileSync, statSync } from 'node:fs';
+import {
+  closeSync,
+  existsSync,
+  openSync,
+  readFileSync,
+  readSync,
+  statSync,
+} from 'node:fs';
 import path from 'node:path';
 
 export const CONTENT_IMAGE_PREFIX = '/content-images';
@@ -143,15 +150,25 @@ function readUInt24LE(buffer: Buffer, offset: number): number {
   );
 }
 
-export function readImageSize(
-  filePath: string,
-): { width: number; height: number } | null {
-  if (!existsSync(filePath)) {
-    return null;
+const SIZE_PREFIX_BYTES = 256 * 1024;
+const sizeCache = new Map<string, { width: number; height: number } | null>();
+
+function readImagePrefix(filePath: string, maxBytes: number): Buffer {
+  const fd = openSync(filePath, 'r');
+
+  try {
+    const size = Math.min(statSync(filePath).size, maxBytes);
+    const buffer = Buffer.alloc(size);
+    readSync(fd, buffer, 0, size, 0);
+    return buffer;
+  } finally {
+    closeSync(fd);
   }
+}
 
-  const buffer = readFileSync(filePath);
-
+function parseImageSize(
+  buffer: Buffer,
+): { width: number; height: number } | null {
   if (
     buffer.length >= 24 &&
     buffer[0] === 0x89 &&
@@ -223,4 +240,28 @@ export function readImageSize(
   }
 
   return null;
+}
+
+export function readImageSize(
+  filePath: string,
+): { width: number; height: number } | null {
+  if (!existsSync(filePath)) {
+    return null;
+  }
+
+  const stat = statSync(filePath);
+  const cacheKey = `${filePath}:${stat.mtimeMs}:${stat.size}`;
+  const cached = sizeCache.get(cacheKey);
+  if (cached !== undefined) {
+    return cached;
+  }
+
+  const prefix = readImagePrefix(filePath, SIZE_PREFIX_BYTES);
+  const fromPrefix = parseImageSize(prefix);
+  const size =
+    fromPrefix ??
+    (stat.size > prefix.length ? parseImageSize(readFileSync(filePath)) : null);
+
+  sizeCache.set(cacheKey, size);
+  return size;
 }

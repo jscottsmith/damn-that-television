@@ -21,6 +21,7 @@ describe('given an image file next to content', () => {
     writeFileSync(gif, pixelGif);
 
     expect(readImageSize(png)).toEqual({ width: 1, height: 1 });
+    expect(readImageSize(png)).toEqual({ width: 1, height: 1 });
     expect(readImageSize(gif)).toEqual({ width: 1, height: 1 });
     expect(readImageSize(path.join(directory, 'missing.jpg'))).toBeNull();
   });
