@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { screen, within } from '@testing-library/react';
 import { getPost, getPosts } from '../../../../lib/content/read';
@@ -99,6 +100,8 @@ describe('given /posts/[uid]', () => {
   });
 
   test('then published posts are prerendered', () => {
+    const pageSource = readFileSync(path.join(__dirname, 'page.tsx'), 'utf8');
+    expect(pageSource).not.toContain('force-dynamic');
     expect(generateStaticParams()).toEqual(
       getPosts().map((post) => ({ uid: post.uid })),
     );
