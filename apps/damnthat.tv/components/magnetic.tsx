@@ -33,7 +33,7 @@ export default function Magnetic(
   );
 }
 
-export function useMagneticPointer(props: {
+function useMagneticPointer(props: {
   ref: RefObject<HTMLDivElement | null>;
   spring: SpringOptions;
   maxDistance: number;

@@ -1,4 +1,3 @@
-export type ImageItem = DataEntity;
 export type ImageCollection = DataEntity[];
 
 // NOTE: types below were generated based on the API response
@@ -8,7 +7,7 @@ export interface GiphyByIdsResponse {
   pagination: Pagination;
   meta: Meta;
 }
-export interface DataEntity {
+interface DataEntity {
   type: string;
   id: string;
   url: string;
@@ -32,7 +31,7 @@ export interface DataEntity {
   analytics_response_payload: string;
 }
 
-export interface Images {
+interface Images {
   fixed_width_still: FixedWidthStillOrPreviewGifOrDownsizedOrDownsizedStillOrDownsizedMediumOrDownsizedLargeOrPreviewWebpOrOriginalStillOrFixedHeightSmallStillOrFixedWidthSmallStillOrFixedHeightStill;
   preview_gif: FixedWidthStillOrPreviewGifOrDownsizedOrDownsizedStillOrDownsizedMediumOrDownsizedLargeOrPreviewWebpOrOriginalStillOrFixedHeightSmallStillOrFixedWidthSmallStillOrFixedHeightStill;
   fixed_height_downsampled: FixedHeightDownsampledOrFixedWidthDownsampled;
@@ -58,37 +57,37 @@ export interface Images {
   I480w_still: I480wStill;
   hd?: PreviewOrOriginalMp4OrDownsizedSmallOrHd1 | null;
 }
-export interface FixedWidthStillOrPreviewGifOrDownsizedOrDownsizedStillOrDownsizedMediumOrDownsizedLargeOrPreviewWebpOrOriginalStillOrFixedHeightSmallStillOrFixedWidthSmallStillOrFixedHeightStill {
+interface FixedWidthStillOrPreviewGifOrDownsizedOrDownsizedStillOrDownsizedMediumOrDownsizedLargeOrPreviewWebpOrOriginalStillOrFixedHeightSmallStillOrFixedWidthSmallStillOrFixedHeightStill {
   height: string;
   size: string;
   url: string;
   width: string;
 }
-export interface FixedHeightDownsampledOrFixedWidthDownsampled {
+interface FixedHeightDownsampledOrFixedWidthDownsampled {
   height: string;
-  size: string;
-  url: string;
-  webp: string;
-  webp_size: string;
-  width: string;
-}
-export interface PreviewOrOriginalMp4OrDownsizedSmallOrHd {
-  height: string;
-  mp4: string;
-  mp4_size: string;
-  width: string;
-}
-export interface FixedHeightSmallOrFixedWidthOrFixedWidthSmallOrFixedHeight {
-  height: string;
-  mp4: string;
-  mp4_size: string;
   size: string;
   url: string;
   webp: string;
   webp_size: string;
   width: string;
 }
-export interface Original {
+interface PreviewOrOriginalMp4OrDownsizedSmallOrHd {
+  height: string;
+  mp4: string;
+  mp4_size: string;
+  width: string;
+}
+interface FixedHeightSmallOrFixedWidthOrFixedWidthSmallOrFixedHeight {
+  height: string;
+  mp4: string;
+  mp4_size: string;
+  size: string;
+  url: string;
+  webp: string;
+  webp_size: string;
+  width: string;
+}
+interface Original {
   frames: string;
   hash: string;
   height: string;
@@ -100,22 +99,22 @@ export interface Original {
   webp_size: string;
   width: string;
 }
-export interface Looping {
+interface Looping {
   mp4: string;
   mp4_size: string;
 }
-export interface I480wStill {
+interface I480wStill {
   url: string;
   width: string;
   height: string;
 }
-export interface PreviewOrOriginalMp4OrDownsizedSmallOrHd1 {
+interface PreviewOrOriginalMp4OrDownsizedSmallOrHd1 {
   height: string;
   mp4: string;
   mp4_size: string;
   width: string;
 }
-export interface User {
+interface User {
   id: number;
   avatar_url: string;
   avatar: string;
@@ -145,21 +144,21 @@ export interface User {
   last_login: string;
   date_joined: string;
 }
-export interface Analytics {
+interface Analytics {
   onload: OnloadOrOnclickOrOnsentOrOnstart;
   onclick: OnloadOrOnclickOrOnsentOrOnstart;
   onsent: OnloadOrOnclickOrOnsentOrOnstart;
   onstart: OnloadOrOnclickOrOnsentOrOnstart;
 }
-export interface OnloadOrOnclickOrOnsentOrOnstart {
+interface OnloadOrOnclickOrOnsentOrOnstart {
   url: string;
 }
-export interface Pagination {
+interface Pagination {
   total_count: number;
   count: number;
   offset: number;
 }
-export interface Meta {
+interface Meta {
   msg: string;
   status: number;
   response_id: string;

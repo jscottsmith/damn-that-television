@@ -1,8 +1,8 @@
 import type { ComponentType, SVGProps } from 'react';
 
-export type AppChromeRouteIcon = ComponentType<SVGProps<SVGSVGElement>>;
+type AppChromeRouteIcon = ComponentType<SVGProps<SVGSVGElement>>;
 
-export type AppChromeRoute = {
+type AppChromeRoute = {
   title: string;
   absolutePath: string;
   icon: AppChromeRouteIcon;

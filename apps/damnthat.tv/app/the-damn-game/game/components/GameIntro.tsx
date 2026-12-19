@@ -3,7 +3,7 @@ import React from 'react';
 
 type Props = { handleStart: () => void };
 
-export const GameIntro = (props: Props) => {
+const GameIntro = (props: Props) => {
   return (
     <div className="bg-club fixed inset-0 flex items-center justify-center p-4 md:p-6">
       <div className="max-w-2xl">

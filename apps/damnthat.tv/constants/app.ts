@@ -6,12 +6,6 @@ import {
 } from '@/constants/routes.constants';
 import { INTRO_ID } from 'app/(main)/home/components/introduction/id';
 
-export const OBSERVER_OPTIONS = {
-  root: null,
-  rootMargin: '0px',
-  threshold: [0.01, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1],
-};
-
 export const NAVIGATION_LINKS: NavLinks = [
   { label: 'Who?', href: `/#${INTRO_ID}` },
   { label: 'Gifs', href: ROUTE_GIFS },

@@ -31,4 +31,3 @@ function Gradient({ id, from, to, label, className }: GradientProps) {
 }
 
 export { Gradient };
-export type { GradientProps };

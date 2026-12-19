@@ -12,7 +12,7 @@ import { groupWorkHistory, type WorkHistoryJob } from './useGroupWorkHistory';
 import { markersFor, timelineConnects, type DateMarker } from './markers';
 import ExpandContent from '../expand-content';
 
-export const RECENT_WORK_HISTORY_ID = 'recent-work-history';
+const RECENT_WORK_HISTORY_ID = 'recent-work-history';
 
 const timelineColumn =
   'ml-2 pl-(--rail) [--date-row:1.75rem] [--rail:1rem] md:[--rail:1.5rem]';

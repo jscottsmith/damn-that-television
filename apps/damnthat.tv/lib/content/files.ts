@@ -2,7 +2,7 @@ import { existsSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { defaultContentRoot } from './images';
 
-export const CONTENT_FILE_PREFIX = '/content-files';
+const CONTENT_FILE_PREFIX = '/content-files';
 
 const FILE_EXTENSIONS = new Set([
   '.otf',

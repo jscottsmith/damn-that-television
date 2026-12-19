@@ -6,7 +6,7 @@ import clsx from 'clsx';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useEventListener, useTimeout } from 'usehooks-ts';
 
-export const MESSAGE_TYPES = {
+const MESSAGE_TYPES = {
   WAIT_FOR_INTERACTION: 'wait_for_interaction',
   SCENE_LOADED: 'scene_loaded',
   USER_CLICK: 'user_click',

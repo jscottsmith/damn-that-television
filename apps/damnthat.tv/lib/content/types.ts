@@ -20,7 +20,7 @@ export type ContentPost = {
   directory: string;
 };
 
-export type ResumeLink = {
+type ResumeLink = {
   label: string;
   type: string;
   href: string;

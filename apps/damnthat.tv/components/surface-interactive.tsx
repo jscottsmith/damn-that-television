@@ -38,17 +38,3 @@ export function SurfaceInteractiveSimple(props: SlotComponentProps) {
     />
   );
 }
-
-export function SurfaceInteractiveGlass(props: SlotComponentProps) {
-  return (
-    <SlotComponent
-      className={clsx(
-        props.className,
-        'backdrop-blur-lg',
-        'bg-card/20 text-card-foreground',
-        'transition-all duration-200 hover:bg-card/60',
-      )}
-      {...props}
-    />
-  );
-}

@@ -51,7 +51,6 @@ import {
 
 import { APP_CHROME_SIDEBAR_ID } from './constants';
 
-export { APP_CHROME_SIDEBAR_ID } from './constants';
 export { AppContent } from './app-content';
 export { AppHeader } from './app-header';
 export { AppPage } from './app-page';
