@@ -257,7 +257,7 @@ describe('given /posts/[uid]', () => {
     );
 
     await renderServer(
-      await PostDetailFrame({
+      PostDetailFrame({
         uid: 'neon-orbs',
         children: <p>Article body</p>,
       }),
@@ -304,7 +304,7 @@ describe('given /posts/[uid]', () => {
     );
 
     await renderServer(
-      await PostDetailFrame({
+      PostDetailFrame({
         uid: 'cadmium',
         children: <p>Oldest article</p>,
       }),
@@ -329,7 +329,7 @@ describe('given /posts/[uid]', () => {
     );
 
     await renderServer(
-      await PostDetailFrame({
+      PostDetailFrame({
         uid: 'archaic-horizon-net-label',
         children: <p>Newest article</p>,
       }),
