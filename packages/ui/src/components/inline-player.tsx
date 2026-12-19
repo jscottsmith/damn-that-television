@@ -20,7 +20,7 @@ import {
 } from '@heroicons/react/20/solid';
 import { motion } from 'motion/react';
 
-import { Button } from '@workspace/ui/components/button';
+import { Button, buttonVariants } from '@workspace/ui/components/button';
 import { Timeline } from '@workspace/ui/components/timeline';
 import { cn } from '@workspace/ui/lib/utils';
 
@@ -31,9 +31,11 @@ const frameClass =
 
 const CHROME_SPRING = {
   type: 'spring' as const,
-  bounce: 0.25,
-  duration: 0.4,
+  bounce: 0.4,
+  duration: 0.75,
 };
+
+const CHROME_HIDE_DELAY_MS = 3000;
 
 // Same fill as Button variant="floating", shared by the bar instead of each control.
 const floatingSurfaceClass =
@@ -74,7 +76,7 @@ function PlayerChrome({
       initial={false}
       animate={{ opacity: visible ? 1 : 0, y: visible ? 0 : hiddenY }}
       transition={CHROME_SPRING}
-      style={{ pointerEvents: visible ? 'auto' : 'none' }}
+      style={{ pointerEvents: visible ? undefined : 'none' }}
     >
       {children}
     </motion.div>
@@ -100,6 +102,7 @@ function InlinePlayer({
   muted = false,
   playsInline = true,
   preload = 'metadata',
+  poster,
   onPlay,
   onPause,
   onEnded,
@@ -118,21 +121,30 @@ function InlinePlayer({
   const frameRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const seekingRef = useRef(false);
+  const hideChromeTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(
+    null,
+  );
 
   const [playing, setPlaying] = useState(false);
   const [isMuted, setIsMuted] = useState(muted);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [isFullscreen, setIsFullscreen] = useState(false);
-  const [hovered, setHovered] = useState(false);
+  const [hasStarted, setHasStarted] = useState(false);
   const [focused, setFocused] = useState(false);
   const [scrubbing, setScrubbing] = useState(false);
+  const [chromeActive, setChromeActive] = useState(false);
   // null until the pointer is known, so server and client both start hidden.
   const [finePointer, setFinePointer] = useState<boolean | null>(null);
 
   const ready = duration > 0;
+  const posterShowing = Boolean(poster) && !hasStarted;
   const chromeVisible =
-    finePointer === false || hovered || focused || scrubbing;
+    posterShowing ||
+    finePointer === false ||
+    focused ||
+    scrubbing ||
+    chromeActive;
 
   useEffect(() => {
     setIsMuted(muted);
@@ -150,6 +162,7 @@ function InlinePlayer({
     const video = videoRef.current;
     if (!video) {
       setPlaying(false);
+      setHasStarted(false);
       setCurrentTime(0);
       setDuration(0);
       return;
@@ -157,9 +170,18 @@ function InlinePlayer({
 
     const nextDuration = video.duration;
     setPlaying(!video.paused);
+    setHasStarted(!video.paused || video.currentTime > 0);
     setCurrentTime(video.currentTime || 0);
     setDuration(Number.isFinite(nextDuration) ? nextDuration : 0);
   }, [videoProps.src]);
+
+  useEffect(() => {
+    return () => {
+      if (hideChromeTimeoutRef.current !== null) {
+        clearTimeout(hideChromeTimeoutRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     const onFullscreenChange = () => {
@@ -228,16 +250,39 @@ function InlinePlayer({
   function finishSeek() {
     seekingRef.current = false;
     setScrubbing(false);
+    scheduleChromeHide();
+  }
+
+  function clearChromeHideTimeout() {
+    if (hideChromeTimeoutRef.current !== null) {
+      clearTimeout(hideChromeTimeoutRef.current);
+      hideChromeTimeoutRef.current = null;
+    }
+  }
+
+  function scheduleChromeHide() {
+    clearChromeHideTimeout();
+    hideChromeTimeoutRef.current = setTimeout(() => {
+      setChromeActive(false);
+      hideChromeTimeoutRef.current = null;
+    }, CHROME_HIDE_DELAY_MS);
+  }
+
+  function revealChrome() {
+    setChromeActive(true);
+    scheduleChromeHide();
   }
 
   function handleBlur(event: FocusEvent<HTMLDivElement>) {
     const next = event.relatedTarget;
     if (next instanceof Node && event.currentTarget.contains(next)) return;
     setFocused(false);
+    scheduleChromeHide();
   }
 
   function handlePlay(event: SyntheticEvent<HTMLVideoElement>) {
     setPlaying(true);
+    setHasStarted(true);
     onPlay?.(event);
   }
 
@@ -281,15 +326,19 @@ function InlinePlayer({
       data-playing={playing ? true : undefined}
       data-muted={isMuted ? true : undefined}
       data-fullscreen={isFullscreen ? true : undefined}
+      data-poster={posterShowing ? true : undefined}
       data-chrome={chromeVisible ? 'visible' : 'hidden'}
       role="region"
       aria-label={label}
-      onPointerEnter={() => setHovered(true)}
-      onPointerLeave={() => setHovered(false)}
+      onPointerEnter={revealChrome}
+      onPointerMove={revealChrome}
+      onPointerDown={revealChrome}
+      onPointerLeave={scheduleChromeHide}
       onFocusCapture={() => setFocused(true)}
       onBlurCapture={handleBlur}
       className={cn(
         'group/player relative w-full bg-muted',
+        'data-[poster=true]:cursor-pointer',
         frameClass,
         'data-[fullscreen=true]:flex data-[fullscreen=true]:h-dvh data-[fullscreen=true]:items-center data-[fullscreen=true]:justify-center data-[fullscreen=true]:rounded-none data-[fullscreen=true]:bg-black data-[fullscreen=true]:[clip-path:none]',
         className,
@@ -301,6 +350,7 @@ function InlinePlayer({
         className="block h-auto w-full group-data-[fullscreen=true]/player:h-full group-data-[fullscreen=true]/player:object-contain"
         playsInline={playsInline}
         preload={preload}
+        poster={poster}
         muted={isMuted}
         onPlay={handlePlay}
         onPause={handlePause}
@@ -311,7 +361,35 @@ function InlinePlayer({
         onVolumeChange={handleVolumeChange}
       />
 
-      {showAudio ? (
+      {posterShowing ? (
+        <PlayerChrome
+          visible={chromeVisible}
+          hiddenY={0}
+          className="absolute inset-0"
+        >
+          <button
+            type="button"
+            aria-label="Play"
+            onClick={togglePlay}
+            className="group/poster flex size-full cursor-pointer items-center justify-center"
+          >
+            <span
+              className={cn(
+                buttonVariants({
+                  variant: 'floating',
+                  presentation: 'icon',
+                  size: 'md',
+                }),
+                'group-hover/poster:bg-card/60',
+              )}
+            >
+              <PlayIcon />
+            </span>
+          </button>
+        </PlayerChrome>
+      ) : null}
+
+      {!posterShowing && showAudio ? (
         <PlayerChrome
           visible={chromeVisible}
           hiddenY={-8}
@@ -331,7 +409,7 @@ function InlinePlayer({
         </PlayerChrome>
       ) : null}
 
-      {showBottom ? (
+      {!posterShowing && showBottom ? (
         <PlayerChrome
           visible={chromeVisible}
           hiddenY={8}
