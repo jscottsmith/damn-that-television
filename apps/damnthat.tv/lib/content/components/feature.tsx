@@ -5,8 +5,11 @@ import { Swimlane } from '@workspace/ui/components/swimlane';
 
 export function FeatureDescription({ children }: { children?: ReactNode }) {
   return (
-    <div data-slot="feature-description" className="mt-2">
-      <Prose className="prose-sm max-w-none">{children}</Prose>
+    <div
+      data-slot="feature-description"
+      className="mt-8 lg:mt-12 xl:mt-16 2xl:mt-24"
+    >
+      <Prose className="prose xl:prose-lg mx-auto">{children}</Prose>
     </div>
   );
 }
