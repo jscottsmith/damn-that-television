@@ -92,7 +92,7 @@ describe('given a feature layout', () => {
     expect(description?.closest('[aria-label="Swimlane"]')).toBeNull();
     expect(
       description?.querySelector('[data-slot="prose"]')?.className,
-    ).toContain('prose-sm');
+    ).toContain('prose xl:prose-lg mx-auto');
     expect(description?.querySelector('h2')).toHaveTextContent('H3 earbuds');
     expect(
       screen.getByText(
