@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  useCallback,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -8,6 +9,7 @@ import {
   type ComponentProps,
   type FocusEvent,
   type ReactNode,
+  type RefObject,
   type SyntheticEvent,
 } from 'react';
 import {
@@ -95,6 +97,140 @@ function formatTime(seconds: number) {
   return `${minutes}:${remainder.toString().padStart(2, '0')}`;
 }
 
+function PlayerTimeline({
+  videoRef,
+  playing,
+  active,
+  className,
+  onScrubStart,
+  onScrubEnd,
+}: {
+  videoRef: RefObject<HTMLVideoElement | null>;
+  playing: boolean;
+  active: boolean;
+  className?: string;
+  onScrubStart: () => void;
+  onScrubEnd: () => void;
+}) {
+  const seekingRef = useRef(false);
+  const [currentTime, setCurrentTime] = useState(0);
+  const [duration, setDuration] = useState(0);
+  const ready = duration > 0;
+
+  const syncFromVideo = useCallback(() => {
+    const video = videoRef.current;
+    if (!video) {
+      return;
+    }
+
+    const nextDuration = video.duration;
+    setDuration(Number.isFinite(nextDuration) ? nextDuration : 0);
+
+    if (!seekingRef.current) {
+      setCurrentTime(video.currentTime || 0);
+    }
+  }, [videoRef]);
+
+  useLayoutEffect(() => {
+    syncFromVideo();
+  }, [syncFromVideo]);
+
+  useLayoutEffect(() => {
+    if (active) {
+      syncFromVideo();
+    }
+  }, [active, syncFromVideo]);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) {
+      return;
+    }
+
+    video.addEventListener('loadedmetadata', syncFromVideo);
+    video.addEventListener('durationchange', syncFromVideo);
+    video.addEventListener('pause', syncFromVideo);
+    video.addEventListener('seeked', syncFromVideo);
+
+    return () => {
+      video.removeEventListener('loadedmetadata', syncFromVideo);
+      video.removeEventListener('durationchange', syncFromVideo);
+      video.removeEventListener('pause', syncFromVideo);
+      video.removeEventListener('seeked', syncFromVideo);
+    };
+  }, [syncFromVideo, videoRef]);
+
+  useEffect(() => {
+    if (!playing || !active) {
+      return;
+    }
+
+    let frame = 0;
+
+    const tick = () => {
+      const video = videoRef.current;
+      if (video && !seekingRef.current) {
+        setCurrentTime(video.currentTime || 0);
+      }
+      frame = requestAnimationFrame(tick);
+    };
+
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [active, playing, videoRef]);
+
+  useEffect(() => {
+    if (playing || !active) {
+      return;
+    }
+
+    const video = videoRef.current;
+    if (!video) {
+      return;
+    }
+
+    const sync = () => {
+      if (!seekingRef.current) {
+        setCurrentTime(video.currentTime || 0);
+      }
+    };
+
+    video.addEventListener('timeupdate', sync);
+    return () => video.removeEventListener('timeupdate', sync);
+  }, [active, playing, videoRef]);
+
+  function seek(value: number) {
+    const video = videoRef.current;
+    seekingRef.current = true;
+    onScrubStart();
+    setCurrentTime(value);
+
+    if (video) {
+      video.currentTime = value;
+    }
+  }
+
+  function finishSeek() {
+    seekingRef.current = false;
+    onScrubEnd();
+  }
+
+  return (
+    <Timeline
+      className={className}
+      aria-label="Playback position"
+      min={0}
+      max={ready ? duration : 100}
+      step={0.1}
+      value={ready ? Math.min(currentTime, duration) : 0}
+      disabled={!ready}
+      getAriaValueText={(_formatted, value) => formatTime(value)}
+      onValueChange={seek}
+      onValueCommitted={finishSeek}
+    />
+  );
+}
+
 function InlinePlayer({
   className,
   controls,
@@ -120,15 +256,12 @@ function InlinePlayer({
 
   const frameRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
-  const seekingRef = useRef(false);
   const hideChromeTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(
     null,
   );
 
   const [playing, setPlaying] = useState(false);
   const [isMuted, setIsMuted] = useState(muted);
-  const [currentTime, setCurrentTime] = useState(0);
-  const [duration, setDuration] = useState(0);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [hasStarted, setHasStarted] = useState(false);
   const [focused, setFocused] = useState(false);
@@ -137,7 +270,6 @@ function InlinePlayer({
   // null until the pointer is known, so server and client both start hidden.
   const [finePointer, setFinePointer] = useState<boolean | null>(null);
 
-  const ready = duration > 0;
   const posterShowing = Boolean(poster) && !hasStarted;
   const chromeVisible =
     posterShowing ||
@@ -163,16 +295,11 @@ function InlinePlayer({
     if (!video) {
       setPlaying(false);
       setHasStarted(false);
-      setCurrentTime(0);
-      setDuration(0);
       return;
     }
 
-    const nextDuration = video.duration;
     setPlaying(!video.paused);
     setHasStarted(!video.paused || video.currentTime > 0);
-    setCurrentTime(video.currentTime || 0);
-    setDuration(Number.isFinite(nextDuration) ? nextDuration : 0);
   }, [videoProps.src]);
 
   useEffect(() => {
@@ -194,15 +321,6 @@ function InlinePlayer({
       document.removeEventListener('fullscreenchange', onFullscreenChange);
     };
   }, []);
-
-  function syncTime(video: HTMLVideoElement) {
-    const nextDuration = video.duration;
-    setDuration(Number.isFinite(nextDuration) ? nextDuration : 0);
-
-    if (!seekingRef.current) {
-      setCurrentTime(video.currentTime || 0);
-    }
-  }
 
   function togglePlay() {
     const video = videoRef.current;
@@ -234,23 +352,6 @@ function InlinePlayer({
     void frame.requestFullscreen().catch(() => {
       // Fullscreen can be denied without a user gesture or in an embedded browser.
     });
-  }
-
-  function seek(value: number) {
-    const video = videoRef.current;
-    seekingRef.current = true;
-    setScrubbing(true);
-    setCurrentTime(value);
-
-    if (video) {
-      video.currentTime = value;
-    }
-  }
-
-  function finishSeek() {
-    seekingRef.current = false;
-    setScrubbing(false);
-    scheduleChromeHide();
   }
 
   function clearChromeHideTimeout() {
@@ -296,24 +397,6 @@ function InlinePlayer({
     onEnded?.(event);
   }
 
-  function handleTimeUpdate(event: SyntheticEvent<HTMLVideoElement>) {
-    if (!seekingRef.current) {
-      setCurrentTime(event.currentTarget.currentTime || 0);
-    }
-
-    onTimeUpdate?.(event);
-  }
-
-  function handleLoadedMetadata(event: SyntheticEvent<HTMLVideoElement>) {
-    syncTime(event.currentTarget);
-    onLoadedMetadata?.(event);
-  }
-
-  function handleDurationChange(event: SyntheticEvent<HTMLVideoElement>) {
-    syncTime(event.currentTarget);
-    onDurationChange?.(event);
-  }
-
   function handleVolumeChange(event: SyntheticEvent<HTMLVideoElement>) {
     setIsMuted(event.currentTarget.muted);
     onVolumeChange?.(event);
@@ -355,9 +438,9 @@ function InlinePlayer({
         onPlay={handlePlay}
         onPause={handlePause}
         onEnded={handleEnded}
-        onTimeUpdate={handleTimeUpdate}
-        onLoadedMetadata={handleLoadedMetadata}
-        onDurationChange={handleDurationChange}
+        onTimeUpdate={onTimeUpdate}
+        onLoadedMetadata={onLoadedMetadata}
+        onDurationChange={onDurationChange}
         onVolumeChange={handleVolumeChange}
       />
 
@@ -435,17 +518,17 @@ function InlinePlayer({
           ) : null}
 
           {showTimeline ? (
-            <Timeline
+            <PlayerTimeline
+              key={String(videoProps.src ?? '')}
+              videoRef={videoRef}
+              playing={playing}
+              active={chromeVisible}
               className="min-w-0 flex-1"
-              aria-label="Playback position"
-              min={0}
-              max={ready ? duration : 100}
-              step={0.1}
-              value={ready ? Math.min(currentTime, duration) : 0}
-              disabled={!ready}
-              getAriaValueText={(_formatted, value) => formatTime(value)}
-              onValueChange={seek}
-              onValueCommitted={finishSeek}
+              onScrubStart={() => setScrubbing(true)}
+              onScrubEnd={() => {
+                setScrubbing(false);
+                scheduleChromeHide();
+              }}
             />
           ) : null}
 
