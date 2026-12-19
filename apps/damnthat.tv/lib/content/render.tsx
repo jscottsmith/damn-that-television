@@ -9,11 +9,14 @@ export async function renderContentMdx(
     contentRoot: string;
     directory: string;
     prose?: boolean;
+    contentBody?: boolean;
     components?: MdxComponents;
   },
 ) {
   const { content } = await compileMDX({
-    source,
+    source: input.contentBody
+      ? `<ContentBody>\n\n${source}\n\n</ContentBody>`
+      : source,
     components: {
       ...createContentMdxComponents(input),
       ...input.components,

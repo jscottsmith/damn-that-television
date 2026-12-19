@@ -14,14 +14,14 @@ jest.mock('@/components/code-block', () => ({
 describe('given a gallery video', () => {
   const root = path.join(tmpdir(), 'content-video-root');
   const directory = path.join(root, 'posts', 'lifes-good-when-you-play-more');
-  const { Video } = createContentMdxComponents({
+  const { InlinePlayer } = createContentMdxComponents({
     contentRoot: root,
     directory,
   });
 
   test('then it plays a public file', async () => {
     await renderServer(
-      createElement(Video, {
+      createElement(InlinePlayer, {
         src: '/static/posts/lifes-good-when-you-play-more/intro-1080p.mp4',
         label: "Life's good when you play more",
       }),
@@ -40,7 +40,7 @@ describe('given a gallery video', () => {
 
   test('then it uses the poster when one is given', async () => {
     await renderServer(
-      createElement(Video, {
+      createElement(InlinePlayer, {
         src: '/static/posts/lifes-good-when-you-play-more/intro-1080p.mp4',
         poster: './gallery/intro-1080p.jpg',
         label: "Life's good when you play more",
@@ -60,7 +60,7 @@ describe('given a gallery video', () => {
   test('then a content-relative path is rejected', async () => {
     await expect(
       renderServer(
-        createElement(Video, {
+        createElement(InlinePlayer, {
           src: './gallery/intro-1080p.mp4',
           label: "Life's good when you play more",
         }),

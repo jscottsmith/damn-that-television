@@ -77,6 +77,8 @@ export async function PostArticle({ post }: { post: ContentPost }) {
   const body = await renderContentMdx(post.body, {
     contentRoot,
     directory: post.directory,
+    prose: false,
+    contentBody: true,
   });
   const description = post.description
     ? await renderContentMdx(post.description, {

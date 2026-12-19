@@ -153,6 +153,38 @@ describe('given a fixture MDX body', () => {
     expect(screen.getByText('Embed markup')).toBeInTheDocument();
   });
 
+  test('then consecutive post text shares one prose wrapper', async () => {
+    const source = `<ContentBody>
+
+## Intro
+
+A campaign site for the LG G5.
+
+<Embed html="<p>Embed markup</p>" />
+
+## An odd bunch of minigames
+
+Spin the reels.
+
+</ContentBody>`;
+
+    await renderServer(renderCompiledMdx(compiledMdx(source)));
+
+    const prose = document.querySelectorAll('[data-slot="prose"]');
+    expect(prose).toHaveLength(2);
+    expect(prose[0]?.querySelector('h2')).toHaveTextContent('Intro');
+    expect(prose[0]?.querySelector('p')).toHaveTextContent(
+      'A campaign site for the LG G5.',
+    );
+    expect(
+      screen.getByText('Embed markup').closest('[data-slot="prose"]'),
+    ).toBeNull();
+    expect(prose[1]?.querySelector('h2')).toHaveTextContent(
+      'An odd bunch of minigames',
+    );
+    expect(prose[1]?.querySelector('p')).toHaveTextContent('Spin the reels.');
+  });
+
   test('then a media image shows a low-res blur placeholder', async () => {
     const root = mkdtempSync(path.join(tmpdir(), 'content-blur-'));
 
