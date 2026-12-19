@@ -1,6 +1,6 @@
 import { useMediaQuery } from 'usehooks-ts';
 
-export function useIsTouch() {
+function useIsTouch() {
   return useMediaQuery('(hover: none)');
 }
 

@@ -1,0 +1,37 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "workspaces": {
+    ".": {
+      "ignoreDependencies": ["oxlint"]
+    },
+    "apps/damnthat.tv": {
+      "entry": ["content/posts/*/sketch.ts"],
+      "ignore": ["canvas/**"],
+      "paths": {
+        "canvas/*": ["canvas/*"],
+        "constants/*": ["constants/*"],
+        "hooks/*": ["hooks/*"],
+        "utils/*": ["utils/*"],
+        "@workspace/ui/*": ["../../packages/ui/src/*"],
+        "@/components/*": ["components/*"],
+        "@/routes/*": ["routes/*"],
+        "@/constants/*": ["constants/*"],
+        "@/pages/*": ["pages/*"],
+        "@/helpers/*": ["helpers/*"],
+        "@/sass/*": ["sass/*"]
+      }
+    },
+    "apps/design-system": {
+      "paths": {
+        "@workspace/ui/*": ["../../packages/ui/src/*"],
+        "@/components/*": ["components/*"],
+        "@/helpers/*": ["helpers/*"]
+      }
+    },
+    "packages/ui": {
+      "paths": {
+        "@workspace/ui/*": ["./src/*"]
+      }
+    }
+  }
+}

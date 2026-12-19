@@ -19,6 +19,7 @@
     "typeCheck": "turbo run typeCheck",
     "format": "turbo run format",
     "format:check": "turbo run format:check",
+    "knip": "knip",
     "ui:add": "pnpm dlx shadcn@latest add --cwd apps/damnthat.tv",
     "ui:add:design-system": "pnpm dlx shadcn@latest add --cwd apps/design-system"
   },
@@ -33,6 +34,7 @@
   },
   "homepage": "https://damnthat.tv/",
   "devDependencies": {
+    "knip": "^6.57.0",
     "oxfmt": "^0.52.0",
     "oxlint": "^1.67.0",
     "turbo": "^2.9.16"

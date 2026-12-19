@@ -2,9 +2,7 @@
 import { createContext, PropsWithChildren, useContext } from 'react';
 import { ImageCollection } from '../../types';
 
-export const GalleryContext = createContext<ImageCollection | null | undefined>(
-  [],
-);
+const GalleryContext = createContext<ImageCollection | null | undefined>([]);
 
 export function useGalleryContext() {
   return useContext(GalleryContext);

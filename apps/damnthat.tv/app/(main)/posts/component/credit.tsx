@@ -1,6 +1,6 @@
 import Link from 'next/link';
 
-export function creditLabel(role: string, company: string): string {
+function creditLabel(role: string, company: string): string {
   if (role && company) {
     return `${role} at ${company}`;
   }

@@ -15,7 +15,7 @@ import { AnimatePresence } from 'motion/react';
 import { AnimateSize } from '@/components/animations/animate-size';
 import { Button } from '@workspace/ui/components/button';
 
-export const WORK_TOGETHER_ID = 'work-together';
+const WORK_TOGETHER_ID = 'work-together';
 
 type WorkTogetherMessageProps = {
   title?: string;

@@ -4,11 +4,11 @@ import * as React from 'react';
 // Used instead of Polymorphic components
 // https://www.jacobparis.com/content/react-as-child
 
-export type AsChildProps<DefaultElementProps> =
+type AsChildProps<DefaultElementProps> =
   | ({ asChild?: false } & DefaultElementProps)
   | { asChild: true; children: React.ReactNode };
 
-export function Slot({
+function Slot({
   children,
   ...props
 }: React.HTMLAttributes<HTMLElement> & {

@@ -8,7 +8,7 @@ import {
 } from 'node:fs';
 import path from 'node:path';
 
-export const CONTENT_IMAGE_PREFIX = '/content-images';
+const CONTENT_IMAGE_PREFIX = '/content-images';
 
 const IMAGE_EXTENSIONS = new Set([
   '.jpg',

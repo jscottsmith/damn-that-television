@@ -2,7 +2,6 @@
   "name": "@damn-that-television/damnthat.tv",
   "version": "1.13.1",
   "description": "Damn that television. The personal website of J Scott Smith",
-  "main": "index.js",
   "engines": {
     "node": "24.x"
   },
@@ -33,10 +32,8 @@
     "@gush/candybar": "0.1.1",
     "@heroicons/react": "^2.2.0",
     "@tailwindcss/postcss": "^4.0.0",
-    "@vercel/og": "^0.6.8",
     "@workspace/ui": "workspace:*",
     "clsx": "^2.1.1",
-    "embla-carousel": "^8.5.2",
     "embla-carousel-react": "^8.5.2",
     "gray-matter": "^4.0.3",
     "lodash.throttle": "^4.1.1",
@@ -59,13 +56,12 @@
     "@types/jest": "^30.0.0",
     "@types/node": "^24.0.0",
     "@types/react": "latest",
-    "dotenv": "^17.2.2",
     "jest": "^30.4.2",
     "jest-environment-jsdom": "^30.4.1",
     "oxfmt": "^0.52.0",
     "oxlint": "^1.67.0",
+    "portless": "^0.15.6",
     "postcss": "^8.5.28",
-    "tailwindcss": "^4.0.0",
     "typescript": "^5.8.2"
   }
 }
