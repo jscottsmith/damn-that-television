@@ -200,6 +200,17 @@ describe('given repository posts', () => {
     expect(creep?.tags).toEqual(['canvas', 'creep']);
     expect(creep?.body).toContain('https://codepen.io/jscottsmith/pen/QBQXEd');
 
+    const vision = getPost('vision');
+    expect(vision?.kind).toBe('sketch');
+    expect(vision?.title).toBe('Vision');
+    expect(vision?.publishedOn).toBe('2018-08-06T08:26:29.000Z');
+    expect(vision?.updatedOn).toBe('2019-05-22T08:25:26.000Z');
+    expect(vision?.description).toBe(
+      'A projector that aims a cone of light at drifting shapes.',
+    );
+    expect(vision?.tags).toEqual(['canvas', 'light', 'sight']);
+    expect(vision?.body).toContain('https://github.com/ncase/sight-and-light');
+
     const burger = getPost('good-burger');
     expect(burger?.kind).toBe('sketch');
     expect(burger?.publishedOn).toBe('2018-03-21T16:17:13.000Z');
