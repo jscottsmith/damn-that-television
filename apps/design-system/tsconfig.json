@@ -1,12 +1,12 @@
 {
   "compilerOptions": {
-    "baseUrl": ".",
     "paths": {
       "@workspace/ui/*": ["../../packages/ui/src/*"],
-      "@/components/*": ["components/*"],
-      "@/helpers/*": ["helpers/*"]
+      "@/components/*": ["./components/*"],
+      "@/helpers/*": ["./helpers/*"],
+      "*": ["./*"]
     },
-    "target": "es5",
+    "target": "ES2017",
     "lib": ["dom", "dom.iterable", "esnext"],
     "allowJs": true,
     "skipLibCheck": true,

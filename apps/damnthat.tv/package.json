@@ -62,7 +62,7 @@
     "oxlint": "^1.67.0",
     "portless": "^0.15.6",
     "postcss": "^8.5.35",
-    "typescript": "^5.8.2",
+    "typescript": "^7.1.2",
     "vitest": "^5.1.2"
   }
 }

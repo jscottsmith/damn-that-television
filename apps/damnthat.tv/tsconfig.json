@@ -1,16 +1,16 @@
 {
   "compilerOptions": {
-    "baseUrl": ".",
     "paths": {
       "@workspace/ui/*": ["../../packages/ui/src/*"],
-      "@/components/*": ["components/*"],
-      "@/routes/*": ["routes/*"],
-      "@/constants/*": ["constants/*"],
-      "@/pages/*": ["pages/*"],
-      "@/helpers/*": ["helpers/*"],
-      "@/sass/*": ["sass/*"]
+      "@/components/*": ["./components/*"],
+      "@/routes/*": ["./routes/*"],
+      "@/constants/*": ["./constants/*"],
+      "@/pages/*": ["./pages/*"],
+      "@/helpers/*": ["./helpers/*"],
+      "@/sass/*": ["./sass/*"],
+      "*": ["./*"]
     },
-    "target": "es5",
+    "target": "ES2017",
     "lib": ["dom", "dom.iterable", "esnext"],
     "allowJs": true,
     "skipLibCheck": true,

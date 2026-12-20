@@ -33,7 +33,7 @@
     "@types/react-dom": "latest",
     "oxlint": "^1.67.0",
     "tailwindcss": "^4.0.0",
-    "typescript": "^5.8.2"
+    "typescript": "^7.1.2"
   },
   "exports": {
     "./globals.css": "./src/styles/globals.css",
