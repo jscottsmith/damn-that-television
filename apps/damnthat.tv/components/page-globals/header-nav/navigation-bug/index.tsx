@@ -1,7 +1,6 @@
 import React from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import Link from 'next/link';
-import clsx from 'clsx';
 import { Button } from '@workspace/ui/components/button';
 import { EyeMan } from '@workspace/ui/components/eye-button';
 import { surfaceVariants } from '@workspace/ui/components/surface';
@@ -17,6 +16,7 @@ import {
   useNavScrollVariantsDesktop,
   useNavScrollVariantsMobileMenu,
 } from '../hooks';
+import { clsx } from 'cn';
 
 export function NavigationBugDesktop() {
   const { navVariant } = useNavScrollVariantsDesktop();

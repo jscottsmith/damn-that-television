@@ -1,11 +1,11 @@
 'use client';
-import clsx from 'clsx';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { XMarkIcon } from '@heroicons/react/24/outline';
 import { useBoundingClientRect } from 'hooks/use-client-bounding-rect';
 import { cn } from '@workspace/ui/lib/utils';
 import { useToggleSessionStorage } from 'hooks/use-toggle-session-storage';
+import { clsx } from 'cn';
 
 type MarqueeProps = {
   className?: string;

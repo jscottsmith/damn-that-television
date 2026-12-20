@@ -1,4 +1,3 @@
-import clsx from 'clsx';
 import Link from 'next/link';
 import { Dots } from './dots';
 import { IconButton } from './icon-button';
@@ -9,6 +8,7 @@ import {
 import { surfaceVariants } from '@workspace/ui/components/surface';
 import { cn } from '@workspace/ui/lib/utils';
 import { UseCycleIndex } from 'hooks/use-cycle-index';
+import { clsx } from 'cn';
 
 export function HeaderNav(props: {
   title: string;

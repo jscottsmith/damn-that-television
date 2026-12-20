@@ -1,4 +1,4 @@
-import { twMerge } from '@/helpers/tailwind-merge';
+import { cn } from '@workspace/ui/lib/utils';
 import * as React from 'react';
 
 // Used instead of Polymorphic components
@@ -25,7 +25,7 @@ function Slot({
         ...children.props.style,
       },
       // @ts-expect-error
-      className: twMerge(props.className, children.props.className),
+      className: cn(props.className, children.props.className),
     });
   }
   if (React.Children.count(children) > 1) {

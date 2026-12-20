@@ -1,6 +1,6 @@
 import React from 'react';
 import { SlotComponent, SlotComponentProps } from '../slot';
-import clsx from 'clsx';
+import { clsx } from 'cn';
 
 const WRAPPER_CLASS = 'px-4 sm:px-12 md:px-24 lg:px-36';
 

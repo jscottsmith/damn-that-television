@@ -4,13 +4,13 @@ import {
   TrashIcon,
 } from '@heroicons/react/24/outline';
 import { IconBadge } from '../icon-badge';
-import clsx from 'clsx';
 import { surfaceVariants } from '@workspace/ui/components/surface';
 import { cn } from '@workspace/ui/lib/utils';
 import { IconButton } from '../icon-button';
 import { CommandOverlay } from '@/components/command-overlay';
 import { useTimeout } from 'usehooks-ts';
 import { useState } from 'react';
+import { clsx } from 'cn';
 
 function useCopied() {
   const [copied, setCopied] = useState(false);

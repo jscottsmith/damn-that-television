@@ -1,6 +1,10 @@
-import { clsx, type ClassValue } from 'clsx';
-import { twMerge } from 'tailwind-merge';
+import { createCn } from 'cn/config';
 
-export function cn(...inputs: ClassValue[]) {
-  return twMerge(clsx(inputs));
-}
+/** Custom theme scales from the shared Tailwind theme */
+export const cn = createCn({
+  extend: {
+    theme: {
+      shadow: ['hard', 'hard-xs', 'hard-sm'],
+    },
+  },
+});

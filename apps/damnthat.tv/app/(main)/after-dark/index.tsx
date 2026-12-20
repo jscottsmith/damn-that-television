@@ -2,9 +2,9 @@
 
 import { useIsNotTouch } from 'hooks/use-media';
 import { motion } from 'motion/react';
-import clsx from 'clsx';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useEventListener, useTimeout } from 'usehooks-ts';
+import { clsx } from 'cn';
 
 const MESSAGE_TYPES = {
   WAIT_FOR_INTERACTION: 'wait_for_interaction',

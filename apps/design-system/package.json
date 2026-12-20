@@ -30,11 +30,10 @@
     "@heroicons/react": "^2.2.0",
     "@tailwindcss/postcss": "^4.0.0",
     "@workspace/ui": "workspace:*",
-    "clsx": "^2.1.1",
+    "cn": "^0.5.2",
     "next": "^16.5.3",
     "react": "latest",
-    "react-dom": "latest",
-    "tailwind-merge": "^3.6.0"
+    "react-dom": "latest"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",

@@ -1,6 +1,6 @@
 import React from 'react';
-import clsx from 'clsx';
 import { motion } from 'motion/react';
+import { clsx } from 'cn';
 
 const BG_VARIANT = {
   hidden: { scale: 0, opacity: 1 },

@@ -1,6 +1,6 @@
-import clsx from 'clsx';
 import React from 'react';
 import { SlotComponent, SlotComponentProps } from './slot';
+import { clsx } from 'cn';
 
 type SectionSpacingProps = SlotComponentProps & {
   /**

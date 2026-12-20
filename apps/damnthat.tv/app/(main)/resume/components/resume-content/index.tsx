@@ -1,7 +1,7 @@
-import clsx from 'clsx';
 import type { ReactNode } from 'react';
 import { Prose } from '@workspace/ui/components/typography/prose';
 import { SectionTitle } from '../SectionTitle';
+import { clsx } from 'cn';
 
 export const ResumeContent = ({
   title,

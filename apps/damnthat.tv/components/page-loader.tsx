@@ -1,8 +1,8 @@
 'use client';
 import { motion } from 'motion/react';
-import clsx from 'clsx';
 import { useHasMounted } from '@workspace/ui/hooks/use-has-mounted';
 import Eye from './eye';
+import { clsx } from 'cn';
 
 export function PageLoader() {
   const hasMounted = useHasMounted();

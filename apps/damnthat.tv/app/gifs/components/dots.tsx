@@ -1,8 +1,8 @@
-import clsx from 'clsx';
 import useEmblaCarousel from 'embla-carousel-react';
 import { UseCycleIndex } from 'hooks/use-cycle-index';
 import { useEffect, useRef } from 'react';
 import { motion } from 'motion/react';
+import { clsx } from 'cn';
 
 export function Dots({
   max = 9,

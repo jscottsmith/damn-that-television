@@ -1,11 +1,11 @@
 'use client';
 
 import { useState, type ReactNode } from 'react';
-import clsx from 'clsx';
 import { LinkIcon, CheckCircleIcon } from '@heroicons/react/24/solid';
 import { useCopyToClipboard, useTimeout } from 'usehooks-ts';
 import { CommandOverlay } from './command-overlay';
 import { SurfaceInteractiveSimple } from './surface-interactive';
+import { clsx } from 'cn';
 
 interface AnchorLinkCopyProps {
   id: string;
