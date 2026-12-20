@@ -4,7 +4,7 @@ import { render, screen } from '@testing-library/react';
 import { getHomepage } from '../../lib/content/read';
 import { Introduction } from './home/components/introduction';
 
-jest.mock('../../lib/content/render', () => ({
+vi.mock('../../lib/content/render', () => ({
   renderContentMdx: async (source: string) => source,
 }));
 

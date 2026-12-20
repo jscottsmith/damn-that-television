@@ -107,7 +107,7 @@ describe('given repository posts', () => {
     expect(tubeDudes?.publishedOn).toBe('2018-06-11T05:18:28.000Z');
     expect(tubeDudes?.updatedOn).toBe('2025-10-10T05:22:46.088Z');
     expect(tubeDudes?.description).toBe(
-      'Interactive tubular dudes, aka wacky inflatable flailing arm guys',
+      'Interactive tubular dudes, aka wacky inflatable flailing arm guys.',
     );
     expect(tubeDudes?.tags).toEqual(['canvas', 'springs']);
     expect(tubeDudes?.body).toContain(

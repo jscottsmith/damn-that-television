@@ -11,7 +11,7 @@ import {
   postsListingHref,
 } from './posts-query';
 
-jest.mock('../../../lib/content/render', () => ({
+vi.mock('../../../lib/content/render', () => ({
   renderContentMdx: async (source: string) => source,
 }));
 

@@ -4,7 +4,7 @@
   "description": "Damn that television. The personal website of J Scott Smith",
   "private": true,
   "engines": {
-    "node": "24.x"
+    "node": ">=24.15.0"
   },
   "packageManager": "pnpm@9.0.0",
   "scripts": {
@@ -16,6 +16,7 @@
     "lint:ci": "turbo run lint:ci",
     "lint:fix": "turbo run lint:fix",
     "test": "turbo run test",
+    "test:ci": "turbo run test:ci",
     "typeCheck": "turbo run typeCheck",
     "format": "turbo run format",
     "format:check": "turbo run format:check",

@@ -6,7 +6,7 @@ import { screen } from '@testing-library/react';
 import { renderServer } from '../../../test/render-server';
 import { createContentMdxComponents } from './index';
 
-jest.mock('@/components/code-block', () => ({
+vi.mock('@/components/code-block', () => ({
   CodeBlock: ({ children, lang }: { children: string; lang: string }) => (
     <pre data-lang={lang}>{children}</pre>
   ),

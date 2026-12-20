@@ -1,7 +1,7 @@
-import { execFileSync } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { createElement, type ComponentType } from 'react';
+import { serialize } from 'next-mdx-remote/serialize';
 import * as jsxRuntime from 'react/jsx-dev-runtime';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { getResume } from '../../../lib/content/read';
@@ -11,8 +11,6 @@ import { ResumeList } from './components/resume-list';
 import { ResumeWorkHistory } from './components/resume-work-history';
 import { Resume } from './Resume';
 import { createResumeMdxComponents } from './mdx';
-
-const appRoot = path.join(__dirname, '../../..');
 
 const fixture = `
 <ResumeContent title="Who" large>
@@ -41,20 +39,17 @@ function sourceFiles(directory: string): string[] {
   });
 }
 
-function compiledMdx(source: string): string {
-  const script = `
-    import { serialize } from 'next-mdx-remote/serialize';
-    const result = await serialize(${JSON.stringify(source)}, {
+async function compiledMdx(source: string): Promise<string> {
+  const result = await serialize(
+    source,
+    {
       parseFrontmatter: false,
       blockJS: false,
-    }, true);
-    process.stdout.write(result.compiledSource);
-  `;
+    },
+    true,
+  );
 
-  return execFileSync(process.execPath, ['--input-type=module', '-e', script], {
-    cwd: appRoot,
-    encoding: 'utf8',
-  });
+  return result.compiledSource;
 }
 
 function renderCompiledMdx(compiledSource: string) {
@@ -145,7 +140,7 @@ describe('given the résumé route', () => {
 
     render(
       <>
-        {renderCompiledMdx(compiledMdx(fixture))}
+        {renderCompiledMdx(await compiledMdx(fixture))}
         <ResumeWorkHistory
           title="Experience"
           jobs={[

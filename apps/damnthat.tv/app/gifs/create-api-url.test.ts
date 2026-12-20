@@ -2,6 +2,16 @@ import { GIPHY_BY_ID } from './constants';
 import { createApiUrl } from './create-api-url';
 
 describe('given createApiUrl', () => {
+  const originalApiKey = process.env.NEXT_PUBLIC_API_KEY_GIPHY;
+
+  beforeEach(() => {
+    process.env.NEXT_PUBLIC_API_KEY_GIPHY = 'abc123';
+  });
+
+  afterEach(() => {
+    process.env.NEXT_PUBLIC_API_KEY_GIPHY = originalApiKey;
+  });
+
   describe('when called with a route', () => {
     const route = GIPHY_BY_ID;
 
