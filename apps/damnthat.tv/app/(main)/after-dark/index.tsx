@@ -4,6 +4,7 @@ import { useIsNotTouch } from 'hooks/use-media';
 import { motion } from 'motion/react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useEventListener, useTimeout } from 'usehooks-ts';
+import { useHasMounted } from '@workspace/ui/hooks/use-has-mounted';
 import { clsx } from 'cn';
 
 const MESSAGE_TYPES = {
@@ -45,6 +46,7 @@ function useUserIsIdle(idleMs = IDLE_MS) {
 }
 
 export function AfterDark() {
+  const hasMounted = useHasMounted();
   const isNotTouch = useIsNotTouch();
   const [openMode, setOpenMode] = useState<OpenMode | null>(null);
   const [hasLoaded, setHasLoaded] = useState(false);
@@ -98,7 +100,7 @@ export function AfterDark() {
     !screenSaverOpen && iframeSrc ? UNLOAD_DELAY_MS : null,
   );
 
-  if (!isNotTouch) return null;
+  if (!hasMounted || !isNotTouch) return null;
 
   return (
     <motion.div
