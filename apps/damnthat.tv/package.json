@@ -38,7 +38,7 @@
     "embla-carousel-react": "^8.5.2",
     "gray-matter": "^4.0.3",
     "lodash.throttle": "^4.1.1",
-    "motion": "^12.43.0",
+    "motion": "^15.0.3",
     "next": "^16.5.3",
     "next-mdx-remote": "^6.0.0",
     "react": "latest",
