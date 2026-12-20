@@ -3,7 +3,7 @@
   "version": "1.13.1",
   "description": "Damn that television design system",
   "engines": {
-    "node": "24.x"
+    "node": ">=24.15.0"
   },
   "scripts": {
     "preinstall": "npx only-allow pnpm",

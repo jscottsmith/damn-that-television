@@ -3,7 +3,7 @@
   "version": "1.13.1",
   "description": "Damn that television. The personal website of J Scott Smith",
   "engines": {
-    "node": "24.x"
+    "node": ">=24.15.0"
   },
   "scripts": {
     "preinstall": "npx only-allow pnpm",
@@ -13,7 +13,8 @@
     "lint": "oxlint .",
     "lint:ci": "oxlint --format github .",
     "lint:fix": "oxlint --fix .",
-    "test": "jest --watch",
+    "test": "vitest",
+    "test:ci": "vitest run",
     "typeCheck": "tsc --noEmit",
     "format": "oxfmt .",
     "format:check": "oxfmt --check ."
@@ -50,17 +51,18 @@
     "usehooks-ts": "^3.1.1"
   },
   "devDependencies": {
+    "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^6.6.3",
     "@testing-library/react": "^16.2.0",
-    "@types/jest": "^30.0.0",
     "@types/node": "^24.0.0",
     "@types/react": "latest",
-    "jest": "^30.5.2",
-    "jest-environment-jsdom": "^30.5.2",
+    "@vitejs/plugin-react": "^6.3.1",
+    "jsdom": "^31.3.0",
     "oxfmt": "^0.52.0",
     "oxlint": "^1.67.0",
     "portless": "^0.15.6",
     "postcss": "^8.5.35",
-    "typescript": "^5.8.2"
+    "typescript": "^5.8.2",
+    "vitest": "^5.1.2"
   }
 }

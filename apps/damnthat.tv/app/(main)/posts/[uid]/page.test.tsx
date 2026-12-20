@@ -14,7 +14,7 @@ import {
 } from './page';
 import type { ContentPost } from '../../../../lib/content/types';
 
-jest.mock('../../../../lib/content/render', () => ({
+vi.mock('../../../../lib/content/render', () => ({
   renderContentMdx: async (source: string) => source,
 }));
 

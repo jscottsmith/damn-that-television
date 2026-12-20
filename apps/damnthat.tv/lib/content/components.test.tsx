@@ -1,8 +1,8 @@
-import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { createElement, type ComponentType } from 'react';
+import { serialize } from 'next-mdx-remote/serialize';
 import sharp from 'sharp';
 import * as jsxRuntime from 'react/jsx-dev-runtime';
 import { screen } from '@testing-library/react';
@@ -10,7 +10,7 @@ import { renderServer } from '../../test/render-server';
 import { createContentMdxComponents } from './components';
 import { Media } from './components/media';
 
-jest.mock('@/components/code-block', () => ({
+vi.mock('@/components/code-block', () => ({
   CodeBlock: ({ children, lang }: { children: string; lang: string }) => (
     <pre data-lang={lang}>{children}</pre>
   ),
@@ -19,24 +19,18 @@ jest.mock('@/components/code-block', () => ({
 const componentDirectory = path.join(__dirname, 'components');
 const fixtureDirectory = path.join(__dirname, 'fixtures', 'components');
 const fixturesRoot = path.join(__dirname, 'fixtures');
-const appRoot = path.join(__dirname, '../..');
 
-function compiledMdx(source: string): string {
-  // Jest cannot load the ESM MDX compiler. Node compiles the same source
-  // `compileMDX` uses, and the test hydrates that output with the MDX components.
-  const script = `
-    import { serialize } from 'next-mdx-remote/serialize';
-    const result = await serialize(${JSON.stringify(source)}, {
+async function compiledMdx(source: string): Promise<string> {
+  const result = await serialize(
+    source,
+    {
       parseFrontmatter: false,
       blockJS: false,
-    }, true);
-    process.stdout.write(result.compiledSource);
-  `;
+    },
+    true,
+  );
 
-  return execFileSync(process.execPath, ['--input-type=module', '-e', script], {
-    cwd: appRoot,
-    encoding: 'utf8',
-  });
+  return result.compiledSource;
 }
 
 function renderCompiledMdx(compiledSource: string) {
@@ -122,7 +116,7 @@ describe('given a fixture MDX body', () => {
     }
 
     const body = readFileSync(path.join(fixtureDirectory, 'body.mdx'), 'utf8');
-    await renderServer(renderCompiledMdx(compiledMdx(body)));
+    await renderServer(renderCompiledMdx(await compiledMdx(body)));
 
     const grid = document.querySelector('[data-content-block="grid"]');
 
@@ -168,7 +162,7 @@ Spin the reels.
 
 </ContentBody>`;
 
-    await renderServer(renderCompiledMdx(compiledMdx(source)));
+    await renderServer(renderCompiledMdx(await compiledMdx(source)));
 
     const prose = document.querySelectorAll('[data-slot="prose"]');
     expect(prose).toHaveLength(2);
