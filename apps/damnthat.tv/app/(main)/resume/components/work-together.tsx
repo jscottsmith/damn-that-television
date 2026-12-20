@@ -1,6 +1,4 @@
 'use client';
-
-import clsx from 'clsx';
 import { useState, useEffect, type ReactNode } from 'react';
 import { useCountdown } from 'usehooks-ts';
 import {
@@ -14,6 +12,7 @@ import { DismissibleBanner } from '@/components/dismissible-banner';
 import { AnimatePresence } from 'motion/react';
 import { AnimateSize } from '@/components/animations/animate-size';
 import { Button } from '@workspace/ui/components/button';
+import { clsx } from 'cn';
 
 const WORK_TOGETHER_ID = 'work-together';
 

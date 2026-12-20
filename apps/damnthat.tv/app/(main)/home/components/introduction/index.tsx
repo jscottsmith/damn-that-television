@@ -1,4 +1,3 @@
-import clsx from 'clsx';
 import styles from './index.module.scss';
 import { Card } from '@/components/card';
 import { Prose } from '@workspace/ui/components/typography/prose';
@@ -6,6 +5,7 @@ import { defaultContentRoot } from '../../../../../lib/content/images';
 import { renderContentMdx } from '../../../../../lib/content/render';
 
 import { INTRO_ID } from './id';
+import { clsx } from 'cn';
 
 export async function Introduction({ source }: { source: string }) {
   const contentRoot = defaultContentRoot();

@@ -1,9 +1,8 @@
-import clsx from 'clsx';
-
 import { motion } from 'motion/react';
 import { PropsWithChildren } from 'react';
 import { Direction, Directions } from './draggable-slide';
 import { HeartIcon, TrashIcon } from '@heroicons/react/24/outline';
+import { clsx } from 'cn';
 
 export function ActionIndicator(
   props: PropsWithChildren<{

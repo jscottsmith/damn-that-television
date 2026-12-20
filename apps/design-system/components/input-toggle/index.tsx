@@ -1,5 +1,5 @@
-import clsx from 'clsx';
 import { type InputHTMLAttributes, forwardRef } from 'react';
+import { clsx } from 'cn';
 
 type InputToggleProps = InputHTMLAttributes<HTMLInputElement> & {
   label: string;

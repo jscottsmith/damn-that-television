@@ -1,4 +1,3 @@
-import clsx from 'clsx';
 import type { Metadata, Viewport } from 'next';
 import { METADATA } from '@/constants/app';
 import { Providers } from './providers';
@@ -6,6 +5,7 @@ import { Poppins } from 'next/font/google';
 import localFont from 'next/font/local';
 import Script from 'next/script';
 import '../styles/globals.css';
+import { clsx } from 'cn';
 
 const futura = localFont({
   variable: '--font-futura',

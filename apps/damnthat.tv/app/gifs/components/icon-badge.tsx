@@ -1,6 +1,6 @@
-import clsx from 'clsx';
 import { motion } from 'motion/react';
 import { PropsWithChildren } from 'react';
+import { clsx } from 'cn';
 
 export function IconBadge(
   props: PropsWithChildren<{

@@ -1,5 +1,5 @@
-import clsx from 'clsx';
 import { SlotComponent, SlotComponentProps } from './slot';
+import { clsx } from 'cn';
 
 export function SurfaceInteractive({
   className,

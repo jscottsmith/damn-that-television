@@ -5,8 +5,8 @@ import { motion } from 'motion/react';
 import { AnimatePresence } from 'motion/react';
 import { useDebounceCallback } from 'usehooks-ts';
 import styles from './index.module.css';
-import clsx from 'clsx';
 import { PlusCircleIcon } from '@heroicons/react/24/solid';
+import { clsx } from 'cn';
 
 const COLLAPSED_HEIGHT_LH = 12; // 12 line-heights
 

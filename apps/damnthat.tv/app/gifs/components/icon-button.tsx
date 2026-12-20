@@ -1,7 +1,7 @@
 import { surfaceVariants } from '@workspace/ui/components/surface';
 import { cn } from '@workspace/ui/lib/utils';
-import clsx from 'clsx';
 import { motion } from 'motion/react';
+import { clsx } from 'cn';
 
 export function IconButton(
   props: React.ButtonHTMLAttributes<HTMLButtonElement>,

@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import clsx from 'clsx';
 import Image, { ImageProps } from 'next/image';
+import { clsx } from 'cn';
 
 type GalleryImageProps = ImageProps & {
   smallImageSrc: string;

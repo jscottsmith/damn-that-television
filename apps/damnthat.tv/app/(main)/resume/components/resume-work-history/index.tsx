@@ -5,12 +5,12 @@ import { DateRange } from '../date-range';
 import { Prose } from '@workspace/ui/components/typography/prose';
 import { SectionTitle } from '../SectionTitle';
 import Image from 'next/image';
-import clsx from 'clsx';
 import { AnchorLinkCopy } from '@/components/anchor-link-copy';
 import { createSlug } from '@/helpers/create-slug';
 import { groupWorkHistory, type WorkHistoryJob } from './useGroupWorkHistory';
 import { markersFor, timelineConnects, type DateMarker } from './markers';
 import ExpandContent from '../expand-content';
+import { clsx } from 'cn';
 
 const RECENT_WORK_HISTORY_ID = 'recent-work-history';
 

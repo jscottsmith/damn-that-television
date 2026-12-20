@@ -2,9 +2,9 @@
 
 import { surfaceVariants } from '@workspace/ui/components/surface';
 import { cn } from '@workspace/ui/lib/utils';
-import clsx from 'clsx';
 import { motion, useScroll, useTransform } from 'motion/react';
 import type { RefObject } from 'react';
+import { clsx } from 'cn';
 
 type FooterRevealProps = {
   scrollTargetRef: RefObject<HTMLElement | null>;
