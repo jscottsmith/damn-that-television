@@ -49,11 +49,11 @@ beforeEach(() => {
 });
 
 describe('given a sketch stage without a background', () => {
-  test('then the frame is portrait on mobile and landscape from md', () => {
+  test('then the frame is square on mobile and landscape from md', () => {
     render(<CandybarCanvas uid="tube-dudes" />);
 
     const frame = document.querySelector('[data-state="missing"]');
-    expect(frame).toHaveClass('aspect-[10/16]', 'md:aspect-[16/10]');
+    expect(frame).toHaveClass('aspect-square', 'md:aspect-[16/10]');
     expect(frame?.closest('[data-content-block="sketch"]')).toBeTruthy();
   });
 });
@@ -75,7 +75,7 @@ describe('given a sketch stage with a background', () => {
     expect(canvas?.closest('[data-fullscreen="true"]')).toBeNull();
     expect(sketch?.querySelector('[data-fullscreen], .relative')).toHaveClass(
       'relative',
-      'aspect-[10/16]',
+      'aspect-square',
       'md:aspect-[16/10]',
     );
 
