@@ -16,17 +16,16 @@ import {
 import { Canvas } from '@gush/candybar';
 import { Button } from '@workspace/ui/components/button';
 import { useHasMounted } from '@workspace/ui/hooks/use-has-mounted';
+import { cn } from '@workspace/ui/lib/utils';
 import { useIntersectionObserver } from 'usehooks-ts';
 import { mergeRef } from 'helpers/merge-ref';
 import { loadSketch } from '../sketch';
 
-const slotClass = 'aspect-[10/16] w-full md:aspect-[16/10]';
+const surfaceClass = 'overflow-hidden rounded-lg bg-[#F4F3EE]';
 
-const frameClass =
-  'relative aspect-[10/16] w-full overflow-hidden rounded-lg bg-[#F4F3EE] md:aspect-[16/10]';
+const inlineClass = 'relative aspect-square w-full md:aspect-[16/10]';
 
-const portaledFrameClass =
-  'fixed z-10 overflow-hidden rounded-lg bg-[#F4F3EE] data-[fullscreen=true]:inset-0 data-[fullscreen=true]:z-[60] data-[fullscreen=true]:h-dvh data-[fullscreen=true]:w-auto data-[fullscreen=true]:rounded-none';
+const fullscreenClass = 'fixed inset-0 z-[60] h-dvh w-auto rounded-none';
 
 function SketchBlock({ children }: { children: ReactNode }) {
   return (
@@ -48,7 +47,7 @@ export function CandybarCanvas({
   if (!background) {
     return (
       <SketchBlock>
-        <div data-state="missing" className={frameClass} />
+        <div data-state="missing" className={cn(surfaceClass, inlineClass)} />
       </SketchBlock>
     );
   }
@@ -72,13 +71,25 @@ function CandybarStage({
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const canvas = useRef<Canvas | null>(null);
+  const holderRef = useRef<HTMLDivElement | null>(null);
+  const fullscreenRef = useRef(false);
   const isIntersectingRef = useRef(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const hasMounted = useHasMounted();
   const { ref, isIntersecting } = useIntersectionObserver();
   isIntersectingRef.current = isIntersecting;
 
+  if (hasMounted && holderRef.current === null) {
+    holderRef.current = document.createElement('div');
+  }
+
   useEffect(() => {
+    return () => holderRef.current?.remove();
+  }, []);
+
+  useEffect(() => {
+    if (!hasMounted) return;
+
     const canvasEl = canvasRef.current;
     const containerEl = containerRef.current;
     if (!canvasEl || !containerEl) return;
@@ -125,45 +136,22 @@ function CandybarStage({
   useLayoutEffect(() => {
     if (!hasMounted) return;
 
-    const frame = frameRef.current;
-    if (!frame) return;
-
-    if (isFullscreen) {
-      frame.style.top = '';
-      frame.style.left = '';
-      frame.style.width = '';
-      frame.style.height = '';
-      canvas.current?.handleResize();
-      return;
-    }
-
+    const holder = holderRef.current;
     const slot = slotRef.current;
-    if (!slot) return;
+    if (!holder || !slot) return;
 
-    const syncSlot = () => {
-      const rect = slot.getBoundingClientRect();
-      const sizeChanged =
-        frame.style.width !== `${rect.width}px` ||
-        frame.style.height !== `${rect.height}px`;
-      frame.style.top = `${rect.top}px`;
-      frame.style.left = `${rect.left}px`;
-      frame.style.width = `${rect.width}px`;
-      frame.style.height = `${rect.height}px`;
-      if (sizeChanged) canvas.current?.handleResize();
-    };
+    // The article clips overflow, so a fixed frame inside it cannot cover the
+    // window. Keep one holder for the life of the canvas and park it on the
+    // body only while fullscreen. Reattach after every commit because the slot
+    // React renders does not own this node.
+    holder.className = isFullscreen ? 'contents' : 'w-full';
+    const parent = isFullscreen ? document.body : slot;
+    if (holder.parentElement !== parent) parent.appendChild(holder);
 
-    syncSlot();
-    window.addEventListener('resize', syncSlot);
-    window.addEventListener('scroll', syncSlot, true);
-    const observer = new ResizeObserver(syncSlot);
-    observer.observe(slot);
-
-    return () => {
-      window.removeEventListener('resize', syncSlot);
-      window.removeEventListener('scroll', syncSlot, true);
-      observer.disconnect();
-    };
-  }, [hasMounted, isFullscreen]);
+    if (fullscreenRef.current === isFullscreen) return;
+    fullscreenRef.current = isFullscreen;
+    canvas.current?.handleResize();
+  });
 
   useEffect(() => {
     if (!isFullscreen) return;
@@ -183,12 +171,13 @@ function CandybarStage({
   }, [isFullscreen]);
 
   const frameStyle: CSSProperties = { background };
+  const holder = holderRef.current;
 
   const frame = (
     <div
       ref={frameRef}
       data-fullscreen={isFullscreen ? true : undefined}
-      className={hasMounted ? portaledFrameClass : frameClass}
+      className={cn(surfaceClass, isFullscreen ? fullscreenClass : inlineClass)}
       style={frameStyle}
     >
       <div
@@ -216,14 +205,18 @@ function CandybarStage({
 
   return (
     <SketchBlock>
-      <div
-        ref={slotRef}
-        className={hasMounted ? slotClass : undefined}
-        data-state={hasMounted ? undefined : 'inline'}
-      >
-        {hasMounted ? null : frame}
-      </div>
-      {hasMounted ? createPortal(frame, document.body) : null}
+      {hasMounted && holder ? (
+        <>
+          <div
+            ref={slotRef}
+            className={isFullscreen ? cn(surfaceClass, inlineClass) : 'w-full'}
+            style={isFullscreen ? frameStyle : undefined}
+          />
+          {createPortal(frame, holder)}
+        </>
+      ) : (
+        frame
+      )}
     </SketchBlock>
   );
 }
