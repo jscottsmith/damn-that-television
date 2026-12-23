@@ -1,7 +1,6 @@
 'use client';
 import { CanvasHero } from 'components/canvas-hero';
 import { Eraser } from 'canvas/eraser/Eraser';
-import { HeaderNav } from '@/components/page-globals/header-nav';
 
 const eraser = new Eraser();
 
@@ -28,14 +27,11 @@ function Swoosh() {
 
 export default function Page() {
   return (
-    <>
-      <HeaderNav />
-      <div className="bg-lunar z-10">
-        <div className="text-deep absolute inset-0 flex items-center justify-center">
-          <Swoosh />
-        </div>
-        <CanvasHero entities={[eraser]} />
+    <div className="bg-lunar z-10">
+      <div className="text-deep absolute inset-0 flex items-center justify-center">
+        <Swoosh />
       </div>
-    </>
+      <CanvasHero entities={[eraser]} />
+    </div>
   );
 }

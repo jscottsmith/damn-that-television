@@ -10,7 +10,7 @@ export function PostSheet({
 }) {
   return (
     <Card className={className}>
-      <article className="max-w-none overflow-x-clip p-3 md:p-12 xl:p-24">
+      <article className="max-w-none overflow-x-clip p-4 sm:p-8 md:p-12 lg:p-16 xl:p-24">
         {children}
       </article>
     </Card>

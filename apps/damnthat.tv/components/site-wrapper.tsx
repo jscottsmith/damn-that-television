@@ -20,7 +20,7 @@ export function SiteWrapper({
   return (
     <div
       className={cn(
-        'px-3 md:px-6 lg:px-8 xl:px-12 2xl:px-24',
+        'px-3 xs:px-4 md:px-6 lg:px-8 xl:px-12 2xl:px-24',
         padY && 'py-3 md:py-6 lg:py-8 xl:py-12 2xl:py-24',
         padT && 'pt-3 md:pt-6 lg:pt-8 xl:pt-12 2xl:pt-24',
         padB && 'pb-3 md:pb-6 lg:pb-8 xl:pb-12 2xl:pb-24',
