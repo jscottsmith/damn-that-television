@@ -2,12 +2,14 @@ import { NavLinks } from '@/components/types';
 import {
   ROUTE_DAMN_GAME,
   ROUTE_GIFS,
+  ROUTE_POSTS,
   ROUTE_RESUME,
 } from '@/constants/routes.constants';
 import { INTRO_ID } from 'app/(main)/home/components/introduction/id';
 
 export const NAVIGATION_LINKS: NavLinks = [
   { label: 'Who?', href: `/#${INTRO_ID}` },
+  { label: 'Posts', href: ROUTE_POSTS },
   { label: 'Gifs', href: ROUTE_GIFS },
   { label: 'Play', href: ROUTE_DAMN_GAME },
   { label: 'Résumé', href: ROUTE_RESUME },
