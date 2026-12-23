@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import Link from 'next/link';
 import { Button } from '@workspace/ui/components/button';
 import { EyeMan } from '@workspace/ui/components/eye-button';
+import { ScrollArea, ScrollBar } from '@workspace/ui/components/scroll-area';
 import { surfaceVariants } from '@workspace/ui/components/surface';
 import { cn } from '@workspace/ui/lib/utils';
 import { SurfaceInteractive } from '@/components/surface-interactive';
@@ -18,14 +19,28 @@ import {
 } from '../hooks';
 import { clsx } from 'cn';
 
-export function NavigationBugDesktop() {
+export function NavigationBug() {
   const { navVariant } = useNavScrollVariantsDesktop();
 
   return (
     <>
+      <ScrollArea className={clsx('w-full sm:hidden', 'py-2')} id="mobile-nav">
+        <nav
+          className={clsx('flex w-max flex-nowrap items-center gap-1', 'px-2')}
+        >
+          {/* <HomeLink className="sticky left-2 z-10 shrink-0" /> */}
+          <HomeEyeButton className="sticky left-2 z-10 shrink-0 rounded-sm" />
+          {NAVIGATION_LINKS.map((link) => (
+            <Link href={link.href} key={link.href} className="shrink-0">
+              <Button>{link.label}</Button>
+            </Link>
+          ))}
+        </nav>
+        <ScrollBar orientation="horizontal" />
+      </ScrollArea>
       <div
         className={clsx(
-          'hidden sm:flex', // hide on mobile, use the mobile version instead
+          'hidden sm:flex',
           'pointer-events-none',
           'items-start justify-center',
           'fixed inset-2',
@@ -49,24 +64,7 @@ export function NavigationBugDesktop() {
             ),
           )}
         >
-          <div
-            className={clsx(
-              'relative flex w-full flex-wrap items-center gap-1 self-start p-1 pr-2.5',
-            )}
-          >
-            <HomeLink />
-            <div
-              className={clsx(
-                'relative flex w-auto flex-wrap items-center gap-1',
-              )}
-            >
-              {NAVIGATION_LINKS.map((link) => (
-                <Link href={link.href} key={link.href}>
-                  <Button>{link.label}</Button>
-                </Link>
-              ))}
-            </div>
-          </div>
+          <NavigationBugContents />
         </motion.nav>
       </div>
     </>
@@ -93,7 +91,7 @@ export function NavigationBugMobile() {
       <div
         onClick={() => menu.closeMenu()}
         className={clsx(
-          'pointer-events-none sm:hidden', // hide on desktop, use the desktop version instead
+          'pointer-events-none sm:hidden',
           'flex items-end justify-center',
           'fixed inset-2',
         )}
@@ -122,7 +120,7 @@ export function NavigationBugMobile() {
             >
               <div
                 className={clsx(
-                  'p-3 relative flex w-full flex-col gap-4 self-start pb-16',
+                  'relative flex w-full flex-col gap-4 self-start p-3 pb-16',
                 )}
               >
                 <HomeLink className="grow-0 self-center" />
@@ -165,6 +163,27 @@ export function NavigationBugMobile() {
   );
 }
 
+function NavigationBugContents() {
+  return (
+    <div
+      className={clsx(
+        'relative flex w-full flex-wrap items-center gap-1 self-start p-1 pr-2.5',
+      )}
+    >
+      <HomeLink />
+      <div
+        className={clsx('relative flex w-auto flex-wrap items-center gap-1')}
+      >
+        {NAVIGATION_LINKS.map((link) => (
+          <Link href={link.href} key={link.href}>
+            <Button>{link.label}</Button>
+          </Link>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function HomeLink(props: { className?: string }) {
   return (
     <SurfaceInteractive asChild>
@@ -182,5 +201,26 @@ function HomeLink(props: { className?: string }) {
         </div>
       </Link>
     </SurfaceInteractive>
+  );
+}
+
+function HomeEyeButton(props: { className?: string }) {
+  return (
+    <Link
+      href={ROUTE_HOME}
+      className={cn(
+        'group/eye-man inline-flex h-16 w-16 items-center justify-center px-2.5',
+        'bg-secondary text-secondary-foreground shadow-primary',
+        'transition-all duration-200',
+        'hover:bg-cream dark:hover:bg-club',
+        'hover:shadow-hard-sm hover:-translate-x-1 hover:-translate-y-1',
+        'focus:shadow-hard-sm focus:-translate-x-1 focus:-translate-y-1',
+        'active:duration-100 hover:active:translate-x-0 hover:active:translate-y-0 hover:active:shadow-none',
+        props.className,
+      )}
+    >
+      <span className="sr-only">Go Home</span>
+      <EyeMan />
+    </Link>
   );
 }

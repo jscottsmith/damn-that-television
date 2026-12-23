@@ -1,18 +1,11 @@
 'use client';
 import React from 'react';
-import { usePathname } from 'next/navigation';
-import { ROUTE_DAMN_GAME } from '@/constants/routes.constants';
-import { NavigationBugDesktop, NavigationBugMobile } from './navigation-bug';
+import { NavigationBug, NavigationBugMobile } from './navigation-bug';
 
 export const HeaderNav = () => {
-  const pathname = usePathname();
-  // do not display the menu on the game route
-  if (pathname === ROUTE_DAMN_GAME) {
-    return null;
-  }
   return (
-    <header className="fixed top-4 left-1/2 z-50 flex justify-center">
-      <NavigationBugDesktop />
+    <header className="relative z-50 flex justify-center sm:fixed sm:top-4 sm:left-1/2">
+      <NavigationBug />
       <NavigationBugMobile />
     </header>
   );
