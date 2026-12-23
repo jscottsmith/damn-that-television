@@ -22,7 +22,7 @@ describe('markersFor', () => {
     expect(timelineConnects([role])).toBe(true);
   });
 
-  test('several roles show each start, and the newest end after the oldest role', () => {
+  test('several roles show the newest end first, then each start from newest to oldest', () => {
     const manager = job({
       role: 'Engineering Manager',
       start: '2024-04-01',
@@ -36,12 +36,12 @@ describe('markersFor', () => {
     const jobs = [manager, senior];
 
     expect(markersFor(manager, jobs)).toEqual({
-      above: { source: manager, part: 'start' },
-      below: undefined,
+      above: { source: manager, part: 'end' },
+      below: { source: manager, part: 'start' },
     });
     expect(markersFor(senior, jobs)).toEqual({
-      above: { source: senior, part: 'start' },
-      below: { source: manager, part: 'end' },
+      above: undefined,
+      below: { source: senior, part: 'start' },
     });
     expect(timelineConnects(jobs)).toBe(true);
   });
