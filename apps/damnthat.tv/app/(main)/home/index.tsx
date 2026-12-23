@@ -1,5 +1,4 @@
 import { Introduction } from './components/introduction';
-import { RecruiterLink } from './components/recruiter-link';
 import { HeroCanvas } from './hero-canvas';
 
 export function Home({ introduction }: { introduction: string }) {
@@ -7,7 +6,6 @@ export function Home({ introduction }: { introduction: string }) {
     <>
       <HeroCanvas />
       <Introduction source={introduction} />
-      <RecruiterLink />
     </>
   );
 }

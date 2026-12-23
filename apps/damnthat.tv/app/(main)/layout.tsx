@@ -47,8 +47,10 @@ export default function Layout(props: PropsWithChildren) {
       <AfterDark />
       <HashRoute />
       <HeaderNav />
-      {props.children}
-      <Footer />
+      <div className="relative z-10">
+        {props.children}
+        <Footer />
+      </div>
     </>
   );
 }

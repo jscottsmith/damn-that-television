@@ -5,6 +5,7 @@ import { useScroll, motion, useSpring } from 'motion/react';
 import { CanvasHero } from '@/components/canvas-hero';
 import Letters from 'canvas/letters/LetterDrop';
 import { useRef } from 'react';
+import { RecruiterLink } from './components/recruiter-link';
 import styles from './hero-canvas.module.css';
 
 function Background() {
@@ -49,6 +50,7 @@ export function HeroCanvas() {
     <Surface variant="card" className="relative z-0 overflow-hidden">
       <Background />
       <CanvasHero entities={[letters.current]} />
+      <RecruiterLink />
     </Surface>
   );
 }

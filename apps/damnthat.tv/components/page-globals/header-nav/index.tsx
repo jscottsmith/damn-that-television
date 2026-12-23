@@ -1,12 +1,19 @@
 'use client';
-import React from 'react';
-import { NavigationBug, NavigationBugMobile } from './navigation-bug';
 
-export const HeaderNav = () => {
+import { HeaderNavBar } from './header-nav-bar';
+import { NavigationBug } from './navigation-bug';
+import { NavigationBugMobile } from './navigation-bug-mobile';
+
+export { HomeEyeButton } from './home-eye-button';
+
+export function HeaderNav() {
   return (
-    <header className="relative z-50 flex justify-center sm:fixed sm:top-4 sm:left-1/2">
+    <>
+      <header className="sticky top-0 z-0 flex w-full justify-center">
+        <HeaderNavBar />
+      </header>
       <NavigationBug />
       <NavigationBugMobile />
-    </header>
+    </>
   );
-};
+}
