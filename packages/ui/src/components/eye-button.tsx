@@ -61,10 +61,13 @@ function EyeMan({ active, className, ...props }: EyeManProps) {
   return (
     <svg
       data-slot="eye-man"
+      width="200"
+      height="268"
       viewBox="0 0 200 268"
       fill="none"
       data-active={active === true ? true : undefined}
       className={cn(
+        'block h-auto w-full max-w-full shrink-0',
         'group-hover/eye-man:scale-80 transition-transform duration-300',
         className,
       )}

@@ -19,7 +19,7 @@ export function HomeEyeButton(props: { className?: string }) {
       )}
     >
       <span className="sr-only">Go Home</span>
-      <EyeMan />
+      <EyeMan className="h-full w-full" />
     </Link>
   );
 }
