@@ -3,7 +3,14 @@ import { CandybarCanvas } from './candybar-canvas';
 
 const { resizeSpy, canvasInstances } = vi.hoisted(() => ({
   resizeSpy: vi.fn(),
-  canvasInstances: { count: 0 },
+  canvasInstances: {
+    count: 0,
+    last: null as null | {
+      container?: HTMLElement;
+      containerRect?: DOMRect;
+      pointer: { containerRect?: DOMRect } | false;
+    },
+  },
 }));
 
 vi.mock('../sketch', () => ({
@@ -17,12 +24,26 @@ vi.mock('../sketch', () => ({
 vi.mock('@gush/candybar', () => ({
   Canvas: class {
     paused = false;
+    container?: HTMLElement;
+    containerRect?: DOMRect;
+    pointer: { containerRect?: DOMRect } | false;
     start() {}
     stop() {}
     destroy() {}
-    handleResize = resizeSpy;
-    constructor() {
+    handleResize = () => {
+      resizeSpy();
+      // Match candybar: rebuild the pointer from the previous rect, then
+      // refresh the canvas rect.
+      const previous = this.containerRect;
+      this.pointer = { containerRect: previous };
+      this.containerRect = this.container?.getBoundingClientRect();
+    };
+    constructor({ container }: { container?: HTMLElement }) {
+      this.container = container;
+      this.containerRect = container?.getBoundingClientRect();
+      this.pointer = { containerRect: this.containerRect };
       canvasInstances.count += 1;
+      canvasInstances.last = this;
     }
   },
 }));
@@ -42,6 +63,7 @@ class IntersectionObserverStub {
 beforeEach(() => {
   resizeSpy.mockClear();
   canvasInstances.count = 0;
+  canvasInstances.last = null;
   Object.defineProperty(window, 'IntersectionObserver', {
     writable: true,
     value: IntersectionObserverStub,
@@ -86,6 +108,43 @@ describe('given a sketch stage with a background', () => {
     expect(canvas?.closest('[data-content-block="sketch"]')).toBe(sketch);
     expect(resizeSpy).not.toHaveBeenCalled();
 
+    const inlineRect = {
+      x: 48,
+      y: 200,
+      left: 48,
+      top: 200,
+      right: 348,
+      bottom: 400,
+      width: 300,
+      height: 200,
+      toJSON() {
+        return this;
+      },
+    } as DOMRect;
+    const fullscreenRect = {
+      x: 0,
+      y: 0,
+      left: 0,
+      top: 0,
+      right: 800,
+      bottom: 600,
+      width: 800,
+      height: 600,
+      toJSON() {
+        return this;
+      },
+    } as DOMRect;
+    const container = canvasInstances.last?.container;
+    expect(container).toBeTruthy();
+    container!.getBoundingClientRect = () =>
+      container!.closest('[data-fullscreen="true"]')
+        ? fullscreenRect
+        : inlineRect;
+    canvasInstances.last!.containerRect = inlineRect;
+    if (canvasInstances.last!.pointer) {
+      canvasInstances.last!.pointer.containerRect = inlineRect;
+    }
+
     fireEvent.click(screen.getByRole('button', { name: 'Enter fullscreen' }));
 
     const frame = document.querySelector('[data-fullscreen="true"]');
@@ -96,11 +155,18 @@ describe('given a sketch stage with a background', () => {
     expect(document.body.contains(frame)).toBe(true);
     expect(document.querySelector('canvas')).toBe(canvas);
     expect(resizeSpy).toHaveBeenCalledTimes(1);
+    expect(canvasInstances.last?.pointer).toEqual({
+      containerRect: fullscreenRect,
+    });
     expect(
       screen.getByRole('button', { name: 'Exit fullscreen' }),
     ).toHaveAttribute('aria-pressed', 'true');
 
     fireEvent.click(screen.getByRole('button', { name: 'Exit fullscreen' }));
+
+    expect(canvasInstances.last?.pointer).toEqual({
+      containerRect: inlineRect,
+    });
 
     expect(document.querySelector('[data-fullscreen="true"]')).toBeNull();
     expect(document.querySelector('canvas')).toBe(canvas);

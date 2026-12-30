@@ -27,6 +27,23 @@ const inlineClass = 'relative aspect-square w-full md:aspect-[16/10]';
 
 const fullscreenClass = 'fixed inset-0 z-[60] h-dvh w-auto rounded-none';
 
+// Candybar's handleResize rebuilds the pointer from the previous container
+// rect, then refreshes the canvas rect. Fullscreen moves the frame, so the
+// pointer would keep subtracting the inline offset from window coordinates.
+function syncCandybarPointerRect(instance: Canvas) {
+  const { container, pointer } = instance;
+  if (!container || !pointer) return;
+
+  const rect = container.getBoundingClientRect();
+  instance.containerRect = rect;
+  pointer.containerRect = rect;
+}
+
+function resizeCandybarCanvas(instance: Canvas) {
+  instance.handleResize();
+  syncCandybarPointerRect(instance);
+}
+
 function SketchBlock({ children }: { children: ReactNode }) {
   return (
     <div data-content-block="sketch" className="my-8 xl:my-12">
@@ -96,6 +113,7 @@ function CandybarStage({
 
     let cancelled = false;
     let instance: Canvas | null = null;
+    let syncPointerRect: (() => void) | null = null;
 
     void loadSketch(uid)
       .then((sketch) => {
@@ -111,6 +129,13 @@ function CandybarStage({
         });
         canvas.current = instance;
 
+        // Candybar listens for resize first, then rebuilds the pointer from
+        // the previous container rect. Sync after that handler runs.
+        syncPointerRect = () => {
+          if (instance) syncCandybarPointerRect(instance);
+        };
+        window.addEventListener('resize', syncPointerRect);
+
         // The visibility effect can run before this chunk arrives.
         if (!isIntersectingRef.current) instance.stop();
       })
@@ -120,6 +145,9 @@ function CandybarStage({
 
     return () => {
       cancelled = true;
+      if (syncPointerRect) {
+        window.removeEventListener('resize', syncPointerRect);
+      }
       instance?.destroy();
       canvas.current = null;
     };
@@ -150,7 +178,7 @@ function CandybarStage({
 
     if (fullscreenRef.current === isFullscreen) return;
     fullscreenRef.current = isFullscreen;
-    canvas.current?.handleResize();
+    if (canvas.current) resizeCandybarCanvas(canvas.current);
   });
 
   useEffect(() => {
