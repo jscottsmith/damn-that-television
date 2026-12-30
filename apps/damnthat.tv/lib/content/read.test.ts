@@ -231,6 +231,19 @@ describe('given repository posts', () => {
       'Click and drag to pop your own party popper',
     );
 
+    const coin = getPost('bruhnke-coin');
+    expect(coin?.kind).toBe('sketch');
+    expect(coin?.title).toBe('Bruhnke Coin');
+    expect(coin?.publishedOn).toBe('2021-12-16T20:12:14.000Z');
+    expect(coin?.updatedOn).toBe('2021-12-30T00:45:42.000Z');
+    expect(coin?.description).toBe(
+      'A gold coin that follows the pointer through falling snow.',
+    );
+    expect(coin?.tags).toEqual(['canvas', 'pixi', 'snow']);
+    expect(coin?.body).toContain('https://bruhnke-coin.vercel.app/');
+    expect(coin?.body).toContain('<SketchIframe');
+    expect(coin?.body).not.toContain('<CandybarCanvas');
+
     const lifesGood = getPost('lifes-good-when-you-play-more');
     expect(lifesGood?.title).toBe("Life's good when you play more");
     expect(lifesGood?.publishedOn).toBe('2016-04-01');

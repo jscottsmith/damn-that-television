@@ -31,6 +31,10 @@ const CandybarCanvas = dynamic(() =>
   import('./candybar-canvas').then((mod) => mod.CandybarCanvas),
 );
 
+const SketchIframe = dynamic(() =>
+  import('./sketch-iframe').then((mod) => mod.SketchIframe),
+);
+
 type ImageProps = {
   src?: string;
   alt?: string;
@@ -85,6 +89,7 @@ export function createContentMdxComponents(input: {
         return <CandybarCanvas uid={uid} />;
       }
     },
+    SketchIframe,
     FileDownload: (props: {
       src: string;
       title?: string;
