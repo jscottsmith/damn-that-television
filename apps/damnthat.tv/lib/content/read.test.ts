@@ -237,7 +237,7 @@ describe('given repository posts', () => {
     expect(coin?.publishedOn).toBe('2021-12-16T20:12:14.000Z');
     expect(coin?.updatedOn).toBe('2021-12-30T00:45:42.000Z');
     expect(coin?.description).toBe(
-      'A gold coin that follows the pointer through falling snow.',
+      'Holiday easter egg site built for HMBradley.',
     );
     expect(coin?.tags).toEqual(['canvas', 'pixi', 'snow']);
     expect(coin?.body).toContain('https://bruhnke-coin.vercel.app/');
