@@ -227,7 +227,9 @@ describe('given repository posts', () => {
     expect(poppers?.updatedOn).toBe('2025-02-14T19:51:59.000Z');
     expect(poppers?.description).toContain('Click and drag');
     expect(poppers?.tags).toEqual(['canvas', 'confetti', 'party']);
-    expect(poppers?.body).toContain('Click and drag to pull the popper');
+    expect(poppers?.body).toContain(
+      'Click and drag to pop your own party popper',
+    );
 
     const lifesGood = getPost('lifes-good-when-you-play-more');
     expect(lifesGood?.title).toBe("Life's good when you play more");
