@@ -220,6 +220,15 @@ describe('given repository posts', () => {
     expect(burger?.tags).toEqual(['canvas', 'sliders']);
     expect(burger?.body).toContain('https://codepen.io/jscottsmith/pen/EEmawe');
 
+    const poppers = getPost('party-poppers');
+    expect(poppers?.kind).toBe('sketch');
+    expect(poppers?.title).toBe('Party Poppers');
+    expect(poppers?.publishedOn).toBe('2021-03-02T21:42:20.000Z');
+    expect(poppers?.updatedOn).toBe('2025-02-14T19:51:59.000Z');
+    expect(poppers?.description).toContain('Click and drag');
+    expect(poppers?.tags).toEqual(['canvas', 'confetti', 'party']);
+    expect(poppers?.body).toContain('Click and drag to pull the popper');
+
     const lifesGood = getPost('lifes-good-when-you-play-more');
     expect(lifesGood?.title).toBe("Life's good when you play more");
     expect(lifesGood?.publishedOn).toBe('2016-04-01');
