@@ -336,7 +336,7 @@ describe('given /posts/[uid]', () => {
     );
 
     expect(previous?.uid).toBe('cadmium');
-    expect(next?.uid).toBe('party-poppers');
+    expect(next?.uid).toBe('bruhnke-coin');
     const reveal = screen.getByRole('navigation', { name: 'More posts' });
     const titles = within(reveal)
       .getAllByRole('heading', { level: 2 })
