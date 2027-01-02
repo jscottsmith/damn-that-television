@@ -14,17 +14,29 @@ import { ArrowLeftIcon, ArrowRightIcon } from '@heroicons/react/20/solid';
 import { Button } from '@workspace/ui/components/button';
 import { cn } from '@workspace/ui/lib/utils';
 
+type SwimlaneAlign = 'start' | 'center';
+
 type SwimlaneProps = {
+  align?: SwimlaneAlign;
   children?: ReactNode;
   className?: string;
+  slideClassName?: string;
 };
 
-function Swimlane({ children, className }: SwimlaneProps) {
+function Swimlane({
+  align = 'start',
+  children,
+  className,
+  slideClassName,
+}: SwimlaneProps) {
   const slides = Children.toArray(children);
   const [emblaRef, emblaApi] = useEmblaCarousel({
-    align: 'start',
-    containScroll: 'trimSnaps',
-    slidesToScroll: 'auto',
+    align,
+    // trimSnaps pulls the first snap back to the start edge, which would
+    // undo a centered first slide. Scroll one slide at a time so that
+    // first slide, not a group, is what gets centered.
+    containScroll: align === 'center' ? false : 'trimSnaps',
+    slidesToScroll: align === 'center' ? 1 : 'auto',
     loop: false,
   });
   const [canScrollPrev, setCanScrollPrev] = useState(false);
@@ -66,6 +78,7 @@ function Swimlane({ children, className }: SwimlaneProps) {
       role="region"
       aria-roledescription="carousel"
       aria-label="Swimlane"
+      data-align={align}
     >
       {/* Slides paint past this box. An ancestor decides where to clip them. */}
       <div className="w-full min-w-0 overflow-x-visible" ref={emblaRef}>
@@ -75,7 +88,10 @@ function Swimlane({ children, className }: SwimlaneProps) {
             // square media stays card-sized.
             <div
               key={index}
-              className="max-w-80 min-w-0 flex-[0_0_80%] pl-3 md:flex-[0_0_45%] lg:flex-[0_0_32%]"
+              className={cn(
+                'max-w-80 min-w-0 flex-[0_0_80%] pl-3 md:flex-[0_0_45%] lg:flex-[0_0_32%]',
+                slideClassName,
+              )}
               role="group"
               aria-roledescription="slide"
             >
@@ -114,4 +130,4 @@ function Swimlane({ children, className }: SwimlaneProps) {
 }
 
 export { Swimlane };
-export type { SwimlaneProps };
+export type { SwimlaneAlign, SwimlaneProps };

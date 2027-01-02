@@ -37,7 +37,75 @@ const CHROME_SPRING = {
   duration: 0.75,
 };
 
-const CHROME_HIDE_DELAY_MS = 3000;
+const CHROME_HIDE_DELAY_MS = 1000;
+
+// Keep playing until the frame is fully past the viewport, then resume a
+// little before it returns so edge scrolling does not flicker.
+const VIEWPORT_MARGIN_PX = 80;
+
+function isFrameInViewport(frame: HTMLElement) {
+  const rect = frame.getBoundingClientRect();
+  return (
+    rect.bottom > -VIEWPORT_MARGIN_PX &&
+    rect.top < window.innerHeight + VIEWPORT_MARGIN_PX &&
+    rect.right > -VIEWPORT_MARGIN_PX &&
+    rect.left < window.innerWidth + VIEWPORT_MARGIN_PX
+  );
+}
+
+function isVideoWatched(
+  frame: HTMLElement,
+  video: HTMLVideoElement,
+  inView: boolean,
+) {
+  if (document.fullscreenElement === frame) {
+    return true;
+  }
+
+  if (document.pictureInPictureElement === video) {
+    return true;
+  }
+
+  return inView;
+}
+
+type VideoWithAudioHints = HTMLVideoElement & {
+  mozHasAudio?: boolean;
+  webkitAudioDecodedByteCount?: number;
+  audioTracks?: { length: number };
+  captureStream?: () => MediaStream;
+};
+
+function detectVideoHasAudio(video: HTMLVideoElement): boolean | null {
+  const media = video as VideoWithAudioHints;
+
+  if (typeof media.mozHasAudio === 'boolean') {
+    return media.mozHasAudio;
+  }
+
+  if (media.audioTracks && media.audioTracks.length > 0) {
+    return true;
+  }
+
+  if ((media.webkitAudioDecodedByteCount ?? 0) > 0) {
+    return true;
+  }
+
+  // captureStream reports tracks once the file is decoded, including silent
+  // videos and clips that have not started playing yet.
+  if (
+    typeof media.captureStream === 'function' &&
+    video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA
+  ) {
+    try {
+      return media.captureStream().getAudioTracks().length > 0;
+    } catch {
+      return null;
+    }
+  }
+
+  return null;
+}
 
 // Same fill as Button variant="floating", shared by the bar instead of each control.
 const floatingSurfaceClass =
@@ -239,6 +307,7 @@ function InlinePlayer({
   playsInline = true,
   preload = 'metadata',
   poster,
+  autoPlay = false,
   onPlay,
   onPause,
   onEnded,
@@ -259,9 +328,13 @@ function InlinePlayer({
   const hideChromeTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(
     null,
   );
+  const playbackDesiredRef = useRef(Boolean(autoPlay));
+  const inViewRef = useRef<boolean | null>(null);
+  const syncPlaybackRef = useRef<() => void>(() => {});
 
   const [playing, setPlaying] = useState(false);
   const [isMuted, setIsMuted] = useState(muted);
+  const [hasAudio, setHasAudio] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [hasStarted, setHasStarted] = useState(false);
   const [focused, setFocused] = useState(false);
@@ -292,6 +365,9 @@ function InlinePlayer({
 
   useEffect(() => {
     const video = videoRef.current;
+    playbackDesiredRef.current = Boolean(autoPlay);
+    setHasAudio(false);
+
     if (!video) {
       setPlaying(false);
       setHasStarted(false);
@@ -300,6 +376,125 @@ function InlinePlayer({
 
     setPlaying(!video.paused);
     setHasStarted(!video.paused || video.currentTime > 0);
+  }, [autoPlay, videoProps.src]);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) {
+      return;
+    }
+
+    const events = [
+      'loadedmetadata',
+      'loadeddata',
+      'canplay',
+      'progress',
+      'playing',
+      'timeupdate',
+    ] as const;
+    const retryTimers: Array<ReturnType<typeof setTimeout>> = [];
+
+    const stopListening = () => {
+      for (const event of events) {
+        video.removeEventListener(event, updateHasAudio);
+      }
+      for (const timer of retryTimers) {
+        clearTimeout(timer);
+      }
+    };
+
+    const updateHasAudio = () => {
+      const detected = detectVideoHasAudio(video);
+      if (detected === null) {
+        return;
+      }
+
+      setHasAudio(detected);
+      stopListening();
+    };
+
+    updateHasAudio();
+    for (const event of events) {
+      video.addEventListener(event, updateHasAudio);
+    }
+    // Cross-origin files cannot use captureStream. Chrome may fill
+    // webkitAudioDecodedByteCount after the first load events.
+    for (const delay of [250, 1000, 2500]) {
+      retryTimers.push(setTimeout(updateHasAudio, delay));
+    }
+
+    return stopListening;
+  }, [videoProps.src]);
+
+  useEffect(() => {
+    const frame = frameRef.current;
+    const video = videoRef.current;
+    if (!frame || !video) {
+      return;
+    }
+
+    const syncPlayback = () => {
+      const inView = inViewRef.current;
+      if (inView === null) {
+        return;
+      }
+
+      if (!isVideoWatched(frame, video, inView)) {
+        if (!video.paused) {
+          video.pause();
+        }
+        return;
+      }
+
+      if (
+        playbackDesiredRef.current &&
+        video.paused &&
+        !(video.ended && !video.loop)
+      ) {
+        void video.play().catch(() => {
+          setPlaying(false);
+        });
+      }
+    };
+
+    syncPlaybackRef.current = syncPlayback;
+
+    const setInView = (next: boolean) => {
+      inViewRef.current = next;
+      syncPlayback();
+    };
+
+    setInView(isFrameInViewport(frame));
+
+    let observer: IntersectionObserver | undefined;
+    if (typeof IntersectionObserver !== 'undefined') {
+      observer = new IntersectionObserver(
+        ([entry]) => {
+          if (!entry) {
+            return;
+          }
+          setInView(entry.isIntersecting);
+        },
+        { rootMargin: `${VIEWPORT_MARGIN_PX}px`, threshold: 0 },
+      );
+      observer.observe(frame);
+    }
+
+    const onWatchStateChange = () => {
+      syncPlayback();
+    };
+
+    document.addEventListener('fullscreenchange', onWatchStateChange);
+    video.addEventListener('enterpictureinpicture', onWatchStateChange);
+    video.addEventListener('leavepictureinpicture', onWatchStateChange);
+
+    return () => {
+      syncPlaybackRef.current = () => {};
+      observer?.disconnect();
+      document.removeEventListener('fullscreenchange', onWatchStateChange);
+      video.removeEventListener('enterpictureinpicture', onWatchStateChange);
+      video.removeEventListener('leavepictureinpicture', onWatchStateChange);
+    };
   }, [videoProps.src]);
 
   useEffect(() => {
@@ -327,12 +522,14 @@ function InlinePlayer({
     if (!video) return;
 
     if (video.paused) {
+      playbackDesiredRef.current = true;
       void video.play().catch(() => {
         setPlaying(false);
       });
       return;
     }
 
+    playbackDesiredRef.current = false;
     video.pause();
   }
 
@@ -382,9 +579,13 @@ function InlinePlayer({
   }
 
   function handlePlay(event: SyntheticEvent<HTMLVideoElement>) {
+    playbackDesiredRef.current = true;
     setPlaying(true);
     setHasStarted(true);
     onPlay?.(event);
+    // Native autoplay can start after the viewport check. Pause again if
+    // the frame is still offscreen.
+    syncPlaybackRef.current();
   }
 
   function handlePause(event: SyntheticEvent<HTMLVideoElement>) {
@@ -393,6 +594,9 @@ function InlinePlayer({
   }
 
   function handleEnded(event: SyntheticEvent<HTMLVideoElement>) {
+    if (!event.currentTarget.loop) {
+      playbackDesiredRef.current = false;
+    }
     setPlaying(!event.currentTarget.paused);
     onEnded?.(event);
   }
@@ -408,6 +612,7 @@ function InlinePlayer({
       data-slot="inline-player"
       data-playing={playing ? true : undefined}
       data-muted={isMuted ? true : undefined}
+      data-has-audio={hasAudio ? true : undefined}
       data-fullscreen={isFullscreen ? true : undefined}
       data-poster={posterShowing ? true : undefined}
       data-chrome={chromeVisible ? 'visible' : 'hidden'}
@@ -434,6 +639,7 @@ function InlinePlayer({
         playsInline={playsInline}
         preload={preload}
         poster={poster}
+        autoPlay={autoPlay}
         muted={isMuted}
         onPlay={handlePlay}
         onPause={handlePause}
@@ -472,7 +678,7 @@ function InlinePlayer({
         </PlayerChrome>
       ) : null}
 
-      {!posterShowing && showAudio ? (
+      {!posterShowing && showAudio && hasAudio ? (
         <PlayerChrome
           visible={chromeVisible}
           hiddenY={-8}

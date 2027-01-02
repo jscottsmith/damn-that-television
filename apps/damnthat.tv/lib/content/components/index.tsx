@@ -117,19 +117,31 @@ export function createContentMdxComponents(input: {
     InlinePlayer: ({
       src,
       poster,
+      spacing = true,
       ...props
-    }: Omit<InlinePlayerProps, 'src'> & { src?: string }) => {
+    }: Omit<InlinePlayerProps, 'src'> & {
+      src?: string;
+      spacing?: boolean;
+    }) => {
       if (!src) {
         return null;
       }
 
+      const player = (
+        <InlinePlayer
+          {...props}
+          src={publicOrRemoteSrc(src)}
+          poster={poster ? resolve(poster) : undefined}
+        />
+      );
+
+      if (!spacing) {
+        return player;
+      }
+
       return (
         <SectionSpacing asChild marginY>
-          <InlinePlayer
-            {...props}
-            src={publicOrRemoteSrc(src)}
-            poster={poster ? resolve(poster) : undefined}
-          />
+          {player}
         </SectionSpacing>
       );
     },
