@@ -69,6 +69,44 @@ function isVideoWatched(
   return inView;
 }
 
+type VideoWithAudioHints = HTMLVideoElement & {
+  mozHasAudio?: boolean;
+  webkitAudioDecodedByteCount?: number;
+  audioTracks?: { length: number };
+  captureStream?: () => MediaStream;
+};
+
+function detectVideoHasAudio(video: HTMLVideoElement): boolean | null {
+  const media = video as VideoWithAudioHints;
+
+  if (typeof media.mozHasAudio === 'boolean') {
+    return media.mozHasAudio;
+  }
+
+  if (media.audioTracks && media.audioTracks.length > 0) {
+    return true;
+  }
+
+  if ((media.webkitAudioDecodedByteCount ?? 0) > 0) {
+    return true;
+  }
+
+  // captureStream reports tracks once the file is decoded, including silent
+  // videos and clips that have not started playing yet.
+  if (
+    typeof media.captureStream === 'function' &&
+    video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA
+  ) {
+    try {
+      return media.captureStream().getAudioTracks().length > 0;
+    } catch {
+      return null;
+    }
+  }
+
+  return null;
+}
+
 // Same fill as Button variant="floating", shared by the bar instead of each control.
 const floatingSurfaceClass =
   'bg-card/20 text-card-foreground shadow-none backdrop-blur-lg';
@@ -296,6 +334,7 @@ function InlinePlayer({
 
   const [playing, setPlaying] = useState(false);
   const [isMuted, setIsMuted] = useState(muted);
+  const [hasAudio, setHasAudio] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [hasStarted, setHasStarted] = useState(false);
   const [focused, setFocused] = useState(false);
@@ -327,6 +366,7 @@ function InlinePlayer({
   useEffect(() => {
     const video = videoRef.current;
     playbackDesiredRef.current = Boolean(autoPlay);
+    setHasAudio(false);
 
     if (!video) {
       setPlaying(false);
@@ -337,6 +377,54 @@ function InlinePlayer({
     setPlaying(!video.paused);
     setHasStarted(!video.paused || video.currentTime > 0);
   }, [autoPlay, videoProps.src]);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) {
+      return;
+    }
+
+    const events = [
+      'loadedmetadata',
+      'loadeddata',
+      'canplay',
+      'progress',
+      'playing',
+      'timeupdate',
+    ] as const;
+    const retryTimers: Array<ReturnType<typeof setTimeout>> = [];
+
+    const stopListening = () => {
+      for (const event of events) {
+        video.removeEventListener(event, updateHasAudio);
+      }
+      for (const timer of retryTimers) {
+        clearTimeout(timer);
+      }
+    };
+
+    const updateHasAudio = () => {
+      const detected = detectVideoHasAudio(video);
+      if (detected === null) {
+        return;
+      }
+
+      setHasAudio(detected);
+      stopListening();
+    };
+
+    updateHasAudio();
+    for (const event of events) {
+      video.addEventListener(event, updateHasAudio);
+    }
+    // Cross-origin files cannot use captureStream. Chrome may fill
+    // webkitAudioDecodedByteCount after the first load events.
+    for (const delay of [250, 1000, 2500]) {
+      retryTimers.push(setTimeout(updateHasAudio, delay));
+    }
+
+    return stopListening;
+  }, [videoProps.src]);
 
   useEffect(() => {
     const frame = frameRef.current;
@@ -524,6 +612,7 @@ function InlinePlayer({
       data-slot="inline-player"
       data-playing={playing ? true : undefined}
       data-muted={isMuted ? true : undefined}
+      data-has-audio={hasAudio ? true : undefined}
       data-fullscreen={isFullscreen ? true : undefined}
       data-poster={posterShowing ? true : undefined}
       data-chrome={chromeVisible ? 'visible' : 'hidden'}
@@ -589,7 +678,7 @@ function InlinePlayer({
         </PlayerChrome>
       ) : null}
 
-      {!posterShowing && showAudio ? (
+      {!posterShowing && showAudio && hasAudio ? (
         <PlayerChrome
           visible={chromeVisible}
           hiddenY={-8}

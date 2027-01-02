@@ -140,6 +140,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.restoreAllMocks();
+  Reflect.deleteProperty(HTMLVideoElement.prototype, 'captureStream');
 });
 
 describe('given an inline player', () => {
@@ -226,6 +227,42 @@ describe('given an inline player', () => {
 
     setIntersecting(true);
     expect(video?.paused).toBe(false);
+  });
+
+  test('then the mute button stays hidden when the clip has no audio track', () => {
+    Object.defineProperty(HTMLMediaElement.prototype, 'readyState', {
+      configurable: true,
+      get: () => 2,
+    });
+    HTMLVideoElement.prototype.captureStream = () =>
+      ({
+        getAudioTracks: () => [],
+      }) as unknown as MediaStream;
+
+    renderPlayer();
+    setIntersecting(true);
+
+    expect(
+      screen.queryByRole('button', { name: 'Turn audio on' }),
+    ).not.toBeInTheDocument();
+  });
+
+  test('then the mute button shows when the clip has an audio track', () => {
+    Object.defineProperty(HTMLMediaElement.prototype, 'readyState', {
+      configurable: true,
+      get: () => 2,
+    });
+    HTMLVideoElement.prototype.captureStream = () =>
+      ({
+        getAudioTracks: () => [{}],
+      }) as unknown as MediaStream;
+
+    renderPlayer();
+    setIntersecting(true);
+
+    expect(
+      screen.getByRole('button', { name: 'Turn audio on' }),
+    ).toBeInTheDocument();
   });
 
   test('then fullscreen playback continues while the inline frame is offscreen', () => {
