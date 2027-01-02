@@ -37,7 +37,7 @@ const CHROME_SPRING = {
   duration: 0.75,
 };
 
-const CHROME_HIDE_DELAY_MS = 3000;
+const CHROME_HIDE_DELAY_MS = 1000;
 
 // Same fill as Button variant="floating", shared by the bar instead of each control.
 const floatingSurfaceClass =
