@@ -39,6 +39,36 @@ const CHROME_SPRING = {
 
 const CHROME_HIDE_DELAY_MS = 1000;
 
+// Keep playing until the frame is fully past the viewport, then resume a
+// little before it returns so edge scrolling does not flicker.
+const VIEWPORT_MARGIN_PX = 80;
+
+function isFrameInViewport(frame: HTMLElement) {
+  const rect = frame.getBoundingClientRect();
+  return (
+    rect.bottom > -VIEWPORT_MARGIN_PX &&
+    rect.top < window.innerHeight + VIEWPORT_MARGIN_PX &&
+    rect.right > -VIEWPORT_MARGIN_PX &&
+    rect.left < window.innerWidth + VIEWPORT_MARGIN_PX
+  );
+}
+
+function isVideoWatched(
+  frame: HTMLElement,
+  video: HTMLVideoElement,
+  inView: boolean,
+) {
+  if (document.fullscreenElement === frame) {
+    return true;
+  }
+
+  if (document.pictureInPictureElement === video) {
+    return true;
+  }
+
+  return inView;
+}
+
 // Same fill as Button variant="floating", shared by the bar instead of each control.
 const floatingSurfaceClass =
   'bg-card/20 text-card-foreground shadow-none backdrop-blur-lg';
@@ -239,6 +269,7 @@ function InlinePlayer({
   playsInline = true,
   preload = 'metadata',
   poster,
+  autoPlay = false,
   onPlay,
   onPause,
   onEnded,
@@ -259,6 +290,9 @@ function InlinePlayer({
   const hideChromeTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(
     null,
   );
+  const playbackDesiredRef = useRef(Boolean(autoPlay));
+  const inViewRef = useRef<boolean | null>(null);
+  const syncPlaybackRef = useRef<() => void>(() => {});
 
   const [playing, setPlaying] = useState(false);
   const [isMuted, setIsMuted] = useState(muted);
@@ -292,6 +326,8 @@ function InlinePlayer({
 
   useEffect(() => {
     const video = videoRef.current;
+    playbackDesiredRef.current = Boolean(autoPlay);
+
     if (!video) {
       setPlaying(false);
       setHasStarted(false);
@@ -300,6 +336,77 @@ function InlinePlayer({
 
     setPlaying(!video.paused);
     setHasStarted(!video.paused || video.currentTime > 0);
+  }, [autoPlay, videoProps.src]);
+
+  useEffect(() => {
+    const frame = frameRef.current;
+    const video = videoRef.current;
+    if (!frame || !video) {
+      return;
+    }
+
+    const syncPlayback = () => {
+      const inView = inViewRef.current;
+      if (inView === null) {
+        return;
+      }
+
+      if (!isVideoWatched(frame, video, inView)) {
+        if (!video.paused) {
+          video.pause();
+        }
+        return;
+      }
+
+      if (
+        playbackDesiredRef.current &&
+        video.paused &&
+        !(video.ended && !video.loop)
+      ) {
+        void video.play().catch(() => {
+          setPlaying(false);
+        });
+      }
+    };
+
+    syncPlaybackRef.current = syncPlayback;
+
+    const setInView = (next: boolean) => {
+      inViewRef.current = next;
+      syncPlayback();
+    };
+
+    setInView(isFrameInViewport(frame));
+
+    let observer: IntersectionObserver | undefined;
+    if (typeof IntersectionObserver !== 'undefined') {
+      observer = new IntersectionObserver(
+        ([entry]) => {
+          if (!entry) {
+            return;
+          }
+          setInView(entry.isIntersecting);
+        },
+        { rootMargin: `${VIEWPORT_MARGIN_PX}px`, threshold: 0 },
+      );
+      observer.observe(frame);
+    }
+
+    const onWatchStateChange = () => {
+      syncPlayback();
+    };
+
+    document.addEventListener('fullscreenchange', onWatchStateChange);
+    video.addEventListener('enterpictureinpicture', onWatchStateChange);
+    video.addEventListener('leavepictureinpicture', onWatchStateChange);
+
+    return () => {
+      syncPlaybackRef.current = () => {};
+      observer?.disconnect();
+      document.removeEventListener('fullscreenchange', onWatchStateChange);
+      video.removeEventListener('enterpictureinpicture', onWatchStateChange);
+      video.removeEventListener('leavepictureinpicture', onWatchStateChange);
+    };
   }, [videoProps.src]);
 
   useEffect(() => {
@@ -327,12 +434,14 @@ function InlinePlayer({
     if (!video) return;
 
     if (video.paused) {
+      playbackDesiredRef.current = true;
       void video.play().catch(() => {
         setPlaying(false);
       });
       return;
     }
 
+    playbackDesiredRef.current = false;
     video.pause();
   }
 
@@ -382,9 +491,13 @@ function InlinePlayer({
   }
 
   function handlePlay(event: SyntheticEvent<HTMLVideoElement>) {
+    playbackDesiredRef.current = true;
     setPlaying(true);
     setHasStarted(true);
     onPlay?.(event);
+    // Native autoplay can start after the viewport check. Pause again if
+    // the frame is still offscreen.
+    syncPlaybackRef.current();
   }
 
   function handlePause(event: SyntheticEvent<HTMLVideoElement>) {
@@ -393,6 +506,9 @@ function InlinePlayer({
   }
 
   function handleEnded(event: SyntheticEvent<HTMLVideoElement>) {
+    if (!event.currentTarget.loop) {
+      playbackDesiredRef.current = false;
+    }
     setPlaying(!event.currentTarget.paused);
     onEnded?.(event);
   }
@@ -434,6 +550,7 @@ function InlinePlayer({
         playsInline={playsInline}
         preload={preload}
         poster={poster}
+        autoPlay={autoPlay}
         muted={isMuted}
         onPlay={handlePlay}
         onPause={handlePause}
